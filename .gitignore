@@ -1,0 +1,17 @@
+# Secrets - never commit these
+*firebase-adminsdk*.json
+*.pem
+*.key
+*.env
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+
+# Bulk archives and generated bundles
+*.zip
+
+# Scratch / superseded
+*-SUPERSEDED.*
+*.bak
