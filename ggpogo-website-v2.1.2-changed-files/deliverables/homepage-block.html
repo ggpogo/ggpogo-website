@@ -1,0 +1,450 @@
+<!-- ============================================================
+     GGPoGo.com HOME PAGE — 3a papercraft
+     Deliverable version: 2.1.2 (see docs/CHANGELOG.md; git tag)
+     Paste into a single Custom HTML block on the Home page (ID 8).
+     Requires ggpogo-site-styles.css (v2.1.2+) in Additional CSS.
+
+     CONTENT NOTES — read before publishing:
+     - Real values used: 8,200+ members (community at 8,232 and
+       climbing; shown as 8,200+), founded 2024, real Discord
+       URL, four real WordPress photos with real event captions.
+     - [BRACKETED] text = placeholder needing a real value from you.
+       Nothing here is invented flavor copy — where the mockup had
+       fabricated event names / bios / promises, this uses your real
+       facts or a marked slot instead.
+     - The Raid Hour time shown to the public is 6:00 PM (the 5:45
+       calendar start is intentional prep time and is NOT surfaced).
+     - Stats band shows FALLBACK numbers immediately, then swaps in
+       live numbers from Firebase stats:public IF that node exists.
+       Until the Worker writes it, visitors just see the fallbacks.
+     ============================================================ -->
+
+<div class="gg-home">
+
+  <!-- ---------- HERO ---------- -->
+  <section class="gg-band gg-hero">
+    <div class="gg-pball" style="width:90px;height:90px;color:rgba(31,165,220,.13);position:absolute;left:-18px;bottom:-10px"></div>
+
+    <div style="position:relative">
+      <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap">
+        <span class="gg-sticker" style="background:var(--gg-gold);color:var(--gg-navy);transform:rotate(-2deg)">★ Ambassador-hosted</span>
+        <span class="gg-eyebrow">Garden Grove · CA</span>
+      </div>
+      <h1>Your Pokémon GO <span class="gg-mark">crew</span>, wherever you're from.</h1>
+      <p class="gg-lede">We're a Garden Grove community of 8,200+ trainers, running weekly Raid Hours, monthly Community Days, and every major event. Locals and visitors alike are always welcome.</p>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <a class="gg-btn pri" href="https://discord.gg/xk6AgkMgtv">Join the Discord</a>
+        <a class="gg-btn blue" href="https://campfire.onelink.me/eBr8?af_dp=campfire://&amp;af_force_deeplink=true&amp;deep_link_sub1=cj1jbHVicyZjPTM3NzgzYzEyLWYzNWYtNDg4Yy04ZmQxLTM2ZWEyYjJlNGE0ZCZpPXRydWU=">Find us on Campfire</a>
+      </div>
+      <div style="margin-top:14px">
+        <a href="/events/" style="font-family:'Fredoka';font-weight:600;color:var(--gg-blue-deep);font-size:16px;text-decoration:none;border-bottom:2px solid var(--gg-paper-edge);padding-bottom:2px">See what's on this week →</a>
+      </div>
+    </div>
+
+    <!-- Next-event card. Populated live from Google Calendar (soonest
+         upcoming event) by the script at the bottom. Shows the REAL
+         calendar time (per Eric's decision — no +15 Raid Hour rule).
+         The hardcoded content below is the FALLBACK shown if the
+         calendar fetch fails or returns nothing. -->
+    <div style="position:relative">
+      <div class="gg-papercard" id="gg-next-event" style="padding:22px 24px;border-radius:16px;transform:rotate(-1.5deg)">
+        <div class="gg-tape" style="width:120px;top:-13px;left:calc(50% - 60px);transform:rotate(-3deg)"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div class="gg-eyebrow" style="color:var(--gg-green)">Next event</div>
+          <div class="gg-ne-kicker" style="font-family:'Fredoka';font-weight:500;font-size:12px;color:var(--gg-ink-mute);letter-spacing:.05em">RAID HOUR</div>
+        </div>
+        <div style="display:flex;gap:16px;align-items:center;border-bottom:1px solid var(--gg-paper-edge);padding-bottom:14px;margin-bottom:14px">
+          <div style="text-align:center;flex:none">
+            <div class="gg-ne-mon gg-fd" style="font-size:12px;color:var(--gg-orange);letter-spacing:.08em">WED</div>
+            <div class="gg-ne-day gg-fd" style="font-size:38px;color:var(--gg-navy);line-height:.9">·</div>
+          </div>
+          <div>
+            <div class="gg-ne-title gg-fd" style="font-size:24px;color:var(--gg-navy);line-height:1.05">Raid Hour</div>
+            <div class="gg-ne-meta" style="font-size:15px;color:var(--gg-ink-soft)">Every Wednesday · Garden Grove Park</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span class="gg-ne-tag" style="font-family:'Fredoka';font-weight:600;font-size:12px;letter-spacing:.04em;color:var(--gg-green-deep);background:var(--gg-tint-green);padding:4px 11px;border-radius:5px;transform:rotate(-1.5deg)">Raid Hour</span>
+          <span class="gg-cav" style="font-size:19px;color:var(--gg-ink-soft)">just show up</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ---------- CADENCE GRID ---------- -->
+  <section class="gg-band" style="padding-top:6px;padding-bottom:20px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;margin:0 0 6px;flex-wrap:wrap;gap:8px">
+      <h2 class="gg-fd" style="font-size:30px;color:var(--gg-navy);margin:0">How we show up</h2>
+      <span style="font-family:'Fredoka';font-weight:500;font-size:14px;color:var(--gg-ink-mute)">our events, weekly to yearly</span>
+    </div>
+    <p class="gg-cav" style="font-size:20px;color:var(--gg-orange);margin:0 0 22px">here's roughly how it goes</p>
+
+    <div class="gg-cadence">
+      <!-- Weekly -->
+      <div class="gg-papercard" style="transform:rotate(-0.6deg)">
+        <div class="gg-tape" style="width:74px;top:-13px;left:30px;transform:rotate(5deg)"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div class="gg-icon-sq" style="background:var(--gg-tint-blue)"><div class="gg-pball" style="width:20px;height:20px;color:var(--gg-blue)"></div></div>
+          <span style="font-family:'Fredoka';font-weight:600;font-size:12px;color:var(--gg-blue);background:var(--gg-tint-blue);padding:3px 9px;border-radius:6px">EVERY WEEK</span>
+        </div>
+        <div class="gg-fd" style="font-size:21px;margin:0 0 5px;color:var(--gg-navy)">Raid Hour</div>
+        <p style="margin:0;font-size:15px;color:var(--gg-ink-soft)">The reliable one. A legendary raid rotation together, rain or shine, and the heartbeat of the group.</p>
+        <div class="gg-cal-next" data-cal-type="raidhour" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--gg-paper-edge);font-size:13px;color:var(--gg-ink-mute);display:none">
+          <span class="gg-fd" style="color:var(--gg-blue-deep);font-size:12px;letter-spacing:.03em">NEXT:</span>
+          <span class="gg-cal-next-text"></span>
+        </div>
+      </div>
+
+      <!-- Monthly -->
+      <div class="gg-papercard" style="transform:rotate(.8deg)">
+        <div class="gg-tape" style="width:70px;top:-13px;left:22px;transform:rotate(-7deg)"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div class="gg-icon-sq" style="background:var(--gg-tint-orange)"><div class="gg-pball" style="width:20px;height:20px;color:var(--gg-orange)"></div></div>
+          <span style="font-family:'Fredoka';font-weight:600;font-size:12px;color:var(--gg-orange);background:var(--gg-tint-orange);padding:3px 9px;border-radius:6px">EVERY MONTH</span>
+        </div>
+        <div class="gg-fd" style="font-size:21px;margin:0 0 5px;color:var(--gg-navy)">Community Day</div>
+        <p style="margin:0;font-size:15px;color:var(--gg-ink-soft)">Niantic's monthly spotlight, with shiny hunts, trades, and a mid-day meetup at the park.</p>
+        <div class="gg-cal-next" data-cal-type="communityday" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--gg-paper-edge);font-size:13px;color:var(--gg-ink-mute);display:none">
+          <span class="gg-fd" style="color:var(--gg-orange-deep);font-size:12px;letter-spacing:.03em">NEXT:</span>
+          <span class="gg-cal-next-text"></span>
+        </div>
+      </div>
+
+      <!-- Annual -->
+      <div class="gg-papercard" style="transform:rotate(0.7deg)">
+        <div class="gg-tape" style="width:68px;top:-13px;left:auto;right:26px;transform:rotate(-6deg)"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div class="gg-icon-sq" style="background:var(--gg-tint-green)"><div class="gg-pball" style="width:20px;height:20px;color:var(--gg-green)"></div></div>
+          <span style="font-family:'Fredoka';font-weight:600;font-size:12px;color:var(--gg-green-deep);background:var(--gg-tint-green);padding:3px 9px;border-radius:6px">THE BIG ONES</span>
+        </div>
+        <div class="gg-fd" style="font-size:21px;margin:0 0 5px;color:var(--gg-navy)">GO Fest &amp; majors</div>
+        <p style="margin:0;font-size:15px;color:var(--gg-ink-soft)">The tentpole events like GO Fest, GO Tour, and city takeovers. Full-day operations with raid ops built in-house.</p>
+        <div class="gg-cal-next" data-cal-type="major" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--gg-paper-edge);font-size:13px;color:var(--gg-ink-mute);display:none">
+          <span class="gg-fd" style="color:var(--gg-green-deep);font-size:12px;letter-spacing:.03em">NEXT:</span>
+          <span class="gg-cal-next-text"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ---------- PHOTO WALL (4 real photos) ---------- -->
+  <section class="gg-band" style="padding-top:34px;padding-bottom:40px">
+    <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+      <h2 class="gg-fd" style="font-size:26px;color:var(--gg-navy);margin:0">The photo wall</h2>
+      <span class="gg-cav" style="font-size:20px;color:var(--gg-orange)">shots from events we've hosted</span>
+    </div>
+    <div class="gg-photowall">
+      <div class="gg-polaroid" style="transform:rotate(-3deg)">
+        <div class="ph"><img src="https://ggpogo.com/wp-content/uploads/2026/06/IMG_0773-scaled.jpeg" alt="GO Tour meetup, February 2026"></div>
+        <div class="cap">Go Tour</div>
+      </div>
+      <div class="gg-polaroid" style="transform:rotate(2deg);margin-top:14px">
+        <div class="ph"><img src="https://ggpogo.com/wp-content/uploads/2026/05/20260224_025735871_iOS-scaled.png" alt="BT91 community meetup, February 2026"></div>
+        <div class="cap">BT91 Meetup</div>
+      </div>
+      <div class="gg-polaroid" style="transform:rotate(-1.5deg)">
+        <div class="ph"><img src="https://ggpogo.com/wp-content/uploads/2026/05/IMG_1932-scaled.jpeg" alt="Kanto Gmax rerun event, April 2026"></div>
+        <div class="cap">Kanto Gmax</div>
+        <span class="gg-sticker" style="background:var(--gg-blue);position:absolute;right:-14px;top:-12px;transform:rotate(9deg);font-size:11px;padding:5px 10px">NEW</span>
+      </div>
+      <div class="gg-polaroid" style="transform:rotate(3deg);margin-top:10px">
+        <div class="ph"><img src="https://ggpogo.com/wp-content/uploads/2026/05/photo-706_singular_display_fullPicture-scaled.jpeg" alt="Kanto Gmax rerun event, April 2026"></div>
+        <div class="cap">Kanto Gmax</div>
+      </div>
+      <div style="flex:none;width:180px;align-self:center;padding-left:8px">
+        <a href="https://discord.gg/xk6AgkMgtv" class="gg-cav" style="font-size:24px;color:var(--gg-ink-soft);line-height:1.15;text-decoration:none">more in the Discord →</a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ---------- STATS BAND (live-wired w/ fallback) ---------- -->
+  <section class="gg-band gg-stats">
+    <div class="gg-stats-row">
+      <div class="gg-stat">
+        <div class="n" data-stat="members">8,200+</div>
+        <div class="l">trainers in the community</div>
+      </div>
+      <div class="divider"></div>
+      <div class="gg-stat">
+        <div class="n" data-stat="eventsThisYear">100+</div>
+        <div class="l">events hosted this year</div>
+      </div>
+      <div class="divider"></div>
+      <div class="gg-stat">
+        <div class="n" data-stat="avgRaidHour">120+</div>
+        <div class="l">avg. at Raid Hour</div>
+      </div>
+      <div class="divider"></div>
+      <div class="gg-stat">
+        <div class="n" data-stat="since">2024</div>
+        <div class="l">community since</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ---------- MEET YOUR AMBASSADOR (short, low ego) ---------- -->
+  <section class="gg-band gg-ambassador" style="position:relative;overflow:hidden">
+    <div class="gg-pball" style="width:120px;height:120px;color:rgba(125,194,92,.10);position:absolute;right:-30px;top:-24px;pointer-events:none"></div>
+    <div class="gg-polaroid" style="width:280px;transform:rotate(-3deg)">
+      <!-- Swap this src for a real photo of you when ready. -->
+      <div class="ph" style="height:220px"><img src="https://ggpogo.com/wp-content/uploads/2026/05/ericbg.png" alt="Eric, Garden Grove Pokémon GO ambassador" style="width:100%;height:100%;object-fit:cover;object-position:center top;display:block"></div>
+      <div class="cap">your local ambassador</div>
+    </div>
+    <div>
+      <div class="gg-eyebrow" style="margin-bottom:10px">Meet your ambassador</div>
+      <h2 class="gg-fd" style="font-size:30px;color:var(--gg-navy);margin:0 0 14px;line-height:1.1">Hi, I'm Eric.</h2>
+      <p style="font-size:17px;color:var(--gg-ink-soft);margin:0 0 14px;line-height:1.55">I'm the Niantic Community Ambassador for Garden Grove, and I've been running things here since 2024 alongside co-ambassador Daniel. New to the group, or new to raiding? Say hi in the Discord and we'll get you sorted.</p>
+      <a href="/about/" class="gg-cav" style="font-size:22px;color:var(--gg-orange);text-decoration:none">more about the community →</a>
+    </div>
+  </section>
+
+
+  <!-- ---------- CLOSING CTA (Option B — paper note) ---------- -->
+  <section class="gg-band gg-cta" style="position:relative;overflow:hidden">
+    <div class="gg-pball" style="width:100px;height:100px;color:rgba(240,136,56,.09);position:absolute;left:24px;bottom:8px;pointer-events:none"></div>
+    <div class="gg-papercard">
+      <div class="gg-tape" style="width:130px;top:-14px;left:calc(50% - 65px);transform:rotate(-2.5deg)"></div>
+      <div class="gg-eyebrow" style="color:var(--gg-green);margin-bottom:12px">Come say hi</div>
+      <h2>Find your raid crew.</h2>
+      <p>Say hi in the Discord, find us on Campfire, or just turn up to the next event. First-timers are always welcome, new trainers especially.</p>
+      <div style="display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap">
+        <a class="gg-btn pri" href="https://discord.gg/xk6AgkMgtv">Join the Discord →</a>
+        <a class="gg-btn blue" href="https://campfire.onelink.me/eBr8?af_dp=campfire://&amp;af_force_deeplink=true&amp;deep_link_sub1=cj1jbHVicyZjPTM3NzgzYzEyLWYzNWYtNDg4Yy04ZmQxLTM2ZWEyYjJlNGE0ZCZpPXRydWU=">Open Campfire →</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+
+<!-- ---------- STATS FETCH (progressive enhancement) ----------
+     Reads stats:public from Firebase RTDB via REST and swaps the
+     data-stat spans. Fails silently to the fallback numbers above.
+     Sanitizer-safe: no double-ampersand operators, no at-sign
+     chars in strings, no confirm() dialogs.
+     ------------------------------------------------------------ -->
+<script>
+(function () {
+  var URL_BASE = "https://ggpogo-tools-us-default-rtdb.firebaseio.com/stats%3Apublic.json";
+  function put(key, val) {
+    if (val === null || val === undefined) { return; }
+    var el = document.querySelector('[data-stat="' + key + '"]');
+    if (el) { el.textContent = String(val); }
+  }
+  try {
+    fetch(URL_BASE)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) { return; }
+        if (d.members !== undefined) { put("members", d.members); }
+        if (d.eventsThisYear !== undefined) { put("eventsThisYear", d.eventsThisYear); }
+        if (d.avgRaidHour !== undefined) { put("avgRaidHour", d.avgRaidHour); }
+        if (d.since !== undefined) { put("since", d.since); }
+      })
+      .catch(function () { /* keep fallbacks */ });
+  } catch (e) { /* keep fallbacks */ }
+})();
+</script>
+
+
+<!-- ---------- GOOGLE CALENDAR FETCH (progressive enhancement) ----------
+     Fills the Next Event card (soonest upcoming event) and each
+     cadence card's "NEXT:" line (soonest upcoming event whose title
+     matches that type). Fails silently to the hardcoded fallbacks.
+
+     Shows the REAL calendar time (no Raid Hour +15 adjustment, per
+     Eric's decision).
+
+     Sanitizer-safe: query params built with the URL API (no raw &),
+     no double-ampersand operators, no at-sign chars, no confirm().
+
+     API KEY NOTE: this key is visible in page source (inherent to
+     client-side Calendar calls). It must stay restricted in Google
+     Cloud Console to the Calendar API only, and ideally HTTP-referrer
+     restricted to ggpogo.com. See the guide.
+     ------------------------------------------------------------------ -->
+<script>
+(function () {
+  var CAL_ID = "0b71cbdb2aa62006ef5ae863c91dfe647ae938a078ab0971a77c9b0d8910cbdc\u0040group.calendar.google.com";
+  var API_KEY = "AIzaSyAQjDnfy-kcFX4T6yyq96fgw5RWTze6Xdc";
+
+  // Type matchers, in the order the cadence cards use them.
+  // Keywords drawn from the calendar spec's inclusion list.
+  var TYPE_KEYWORDS = {
+    raidhour: ["raid hour"],
+    communityday: ["community day"],
+    major: ["go fest", "go tour", "go wild", "finale"]
+  };
+
+  var TZ = "America/Los_Angeles";
+
+  // Extract date/time parts. For TIMED events, use the calendar's
+  // timezone (Pacific) so the clock time is correct for every viewer.
+  // For ALL-DAY events, use UTC — an all-day date like "2026-09-05"
+  // is midnight UTC, and shifting it to Pacific would roll it back a
+  // day (off-by-one). All-day events have no clock time anyway.
+  function partsFor(ev, d) {
+    var zone = isAllDay(ev) ? "UTC" : TZ;
+    try {
+      var f = new Intl.DateTimeFormat("en-US", {
+        timeZone: zone, weekday: "short", month: "short", day: "numeric",
+        year: "numeric", hour: "numeric", minute: "2-digit", hour12: true
+      });
+      var out = {};
+      var arr = f.formatToParts(d);
+      for (var i = 0; i < arr.length; i++) { out[arr[i].type] = arr[i].value; }
+      return out;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function startDate(ev) {
+    // All-day events use date; timed events use dateTime.
+    var s = null;
+    if (ev.start) {
+      s = ev.start.dateTime || ev.start.date || null;
+    }
+    if (!s) { return null; }
+    var d = new Date(s);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function isAllDay(ev) {
+    var timed = false;
+    if (ev.start) {
+      if (ev.start.dateTime) { timed = true; }
+    }
+    return !timed;
+  }
+
+  function titleMatches(name, keywords) {
+    var lower = (name || "").toLowerCase();
+    for (var i = 0; i < keywords.length; i++) {
+      if (lower.indexOf(keywords[i]) !== -1) { return true; }
+    }
+    return false;
+  }
+
+  function fmtLong(ev, d) {
+    // e.g. "Sat, Aug 30" — correct zone per event type
+    var p = partsFor(ev, d);
+    if (!p) { return ""; }
+    return p.weekday + ", " + p.month + " " + p.day;
+  }
+
+  function fmtTime(ev, d) {
+    // Only show a time for timed events, not all-day.
+    if (isAllDay(ev)) { return ""; }
+    var p = partsFor(ev, d);
+    if (!p) { return ""; }
+    return p.hour + ":" + p.minute + " " + (p.dayPeriod || "").toUpperCase();
+  }
+
+  function fillNextEvent(ev) {
+    var d = startDate(ev);
+    if (!d) { return; }
+    var card = document.getElementById("gg-next-event");
+    if (!card) { return; }
+    var p = partsFor(ev, d);
+    if (!p) { return; }
+    var dayEl = card.querySelector(".gg-ne-day");
+    var monEl = card.querySelector(".gg-ne-mon");
+    var titleEl = card.querySelector(".gg-ne-title");
+    var metaEl = card.querySelector(".gg-ne-meta");
+    var kickerEl = card.querySelector(".gg-ne-kicker");
+    if (monEl) { monEl.textContent = (p.weekday || "").toUpperCase(); }
+    if (dayEl) { dayEl.textContent = p.day; }
+    if (titleEl) { titleEl.textContent = ev.summary || "Upcoming event"; }
+    if (kickerEl) { kickerEl.textContent = (p.month || "").toUpperCase() + " " + p.year; }
+    if (metaEl) {
+      var t = fmtTime(ev, d);
+      var loc = ev.location ? String(ev.location).split(",")[0] : "";
+      var parts = [];
+      if (t) { parts.push(t); }
+      if (loc) { parts.push(loc); }
+      if (parts.length) { metaEl.textContent = parts.join(" · "); }
+    }
+    // Decorative type tag: real label from the event's type. Starts
+    // showing "Raid Hour" (the fallback title); update or hide it to
+    // match the live event, never guessing.
+    var tagEl = card.querySelector(".gg-ne-tag");
+    if (tagEl) {
+      var label = typeLabel(ev.summary);
+      if (label) {
+        tagEl.textContent = label;
+        tagEl.style.display = "inline-block";
+      } else {
+        tagEl.style.display = "none";
+      }
+    }
+  }
+
+  // Map an event title to a short human label via the same keyword
+  // sets the cadence cards use. Returns "" if no match (so we can
+  // hide the tag rather than mislabel).
+  function typeLabel(name) {
+    var lower = (name || "").toLowerCase();
+    if (lower.indexOf("raid hour") !== -1) { return "Raid Hour"; }
+    if (lower.indexOf("community day") !== -1) { return "Community Day"; }
+    var majors = ["go fest", "go tour", "go wild", "finale"];
+    for (var i = 0; i < majors.length; i++) {
+      if (lower.indexOf(majors[i]) !== -1) { return "Major event"; }
+    }
+    return "";
+  }
+
+  function fillCadence(type, ev) {
+    var box = document.querySelector('.gg-cal-next[data-cal-type="' + type + '"]');
+    if (!box) { return; }
+    var d = startDate(ev);
+    if (!d) { return; }
+    var textEl = box.querySelector(".gg-cal-next-text");
+    if (textEl) {
+      textEl.textContent = " " + (ev.summary || "TBA") + " · " + fmtLong(ev, d);
+    }
+    box.style.display = "block";
+  }
+
+  function handle(items) {
+    if (!items || !items.length) { return; }
+
+    // Next event overall = first item (API returns them time-ordered).
+    fillNextEvent(items[0]);
+
+    // For each cadence type, find the first title match.
+    var types = ["raidhour", "communityday", "major"];
+    for (var t = 0; t < types.length; t++) {
+      var kw = TYPE_KEYWORDS[types[t]];
+      for (var i = 0; i < items.length; i++) {
+        if (titleMatches(items[i].summary, kw)) {
+          fillCadence(types[t], items[i]);
+          break;
+        }
+      }
+    }
+  }
+
+  try {
+    var api = new URL("https://www.googleapis.com/calendar/v3/calendars/" +
+                      encodeURIComponent(CAL_ID) + "/events");
+    api.searchParams.set("key", API_KEY);
+    api.searchParams.set("timeMin", new Date().toISOString());
+    api.searchParams.set("singleEvents", "true");
+    api.searchParams.set("orderBy", "startTime");
+    api.searchParams.set("maxResults", "50");
+
+    fetch(api.toString())
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (!data) { return; }
+        handle(data.items || []);
+      })
+      .catch(function () { /* keep fallbacks */ });
+  } catch (e) { /* keep fallbacks */ }
+})();
+</script>

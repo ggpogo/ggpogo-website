@@ -1,7 +1,7 @@
 /* ============================================================
    GGPoGo.com — Site-Wide Stylesheet
-   Version: 2.1.0
-   Last updated: 2026-08-26
+   Version: 2.1.2
+   Last updated: 2026-09-01
 
    FULL REPLACEMENT. Paste this entire file into
    Appearance → Customize → Additional CSS, replacing whatever
@@ -11,71 +11,26 @@
    (companion file). This header lists only the latest version.
 
    ------------------------------------------------------------
-   2.1.0 — LIVE DATA + POLISH (MINOR — additive)
+   2.1.2 — VISUAL POLISH (PATCH)
 
-   Everything here is additive on top of the 2.0.0 foundation.
-   Previous (2.0.0) markup still renders correctly; this only adds
-   new rules and hooks. Hence a minor bump, not a major.
+   Bug/polish fixes, no new components. Additive CSS only; existing
+   markup unaffected.
 
-   Added:
-   - Button hover bounce (@keyframes gg-btn-bounce) — a quick
-     lift-and-settle on hover, plays once, cancels cleanly on press
-     so it doesn't fight the existing squish. Respects
-     prefers-reduced-motion.
-   - Footer content styles (.gg-footer and children) — styles a
-     custom footer content block (logo + tagline + links incl.
-     Privacy Policy) so the footer has real content at a controlled
-     height instead of an empty, too-tall widget band.
-
-   Companion homepage block (v2.1.0) additions, for reference:
-   - Google Calendar integration (Next Event card + per-type
-     cadence "NEXT:" lines), timezone-correct (America/Los_Angeles).
-   - Live stats hooks reading Firebase stats:public (events hosted
-     this year, avg Raid Hour check-ins) with static fallbacks.
-   - Real ambassador photo wired into the polaroid.
-   - Member count updated to 8,200+ throughout.
-
-   NOTE ON VERSIONING: 2.0.0 was the foundational (breaking) 3a
-   redesign. This 2.1.0 rolls up all the additive live-data + polish
-   work layered on top. Site CSS follows semver (test: "would the
-   previous markup break against this?" — no = minor). This is
-   distinct from the Event Tools HTML stream, which increments on
-   every delivery regardless.
-   ------------------------------------------------------------
-
-   ------------------------------------------------------------
-   2.0.0 — 3a PAPERCRAFT REDESIGN (MAJOR — breaking)
-
-   This is a foundational break. The previous (1.5.x) markup was
-   built for the Astra theme with a gradient page-header system,
-   folder-tab nav, and gg-* card components. That markup will NOT
-   render correctly against this CSS, and vice versa — hence a
-   major version bump, not a minor.
-
-   What changed:
-   - THEME: written for Blocksy (boxed site layout), not Astra.
-     Blocksy's native boxed layout provides the paper-card-on-
-     parchment structure; this CSS styles the surface + primitives
-     rather than fighting a theme's container widths.
-   - NEW design language "3a": warm paper card floating on
-     parchment, grain texture, and a vocabulary of papercraft
-     primitives (see section 4).
-   - The Astra-specific override wars (container variables, header
-     width fights, folder-tab geometry, mobile-menu selector
-     battles) are GONE. Not ported. Blocksy doesn't need them.
-   - Primitives are theme-agnostic utility classes usable in any
-     Custom HTML block or via Blocksy's Advanced → CSS Class field.
-
-   Palette tokens NOT in Blocksy's 8-slot palette are defined here
-   as CSS variables (paper, parchment, paper-edge, green, orange,
-   gold, ink-mute). The 4 that ARE in the Blocksy palette (blue,
-   blue-deep, ink-soft, navy) are duplicated here as variables too,
-   so the primitives are self-contained and don't depend on
-   Blocksy's palette CSS custom property names.
-
-   Deferred to later versions (NOT in 2.0.0):
-   - About / Events / Resources / Contact page treatments (2.1.0+)
-   - Motion: scroll fade-ins, stat counters (2.4.0)
+   - Papercards brightened to white (were same cream as the page, so
+     they blended in) with a slightly stronger border + shadow, so
+     cards lift off the paper background.
+   - Homepage page title ("Home") hidden on the homepage only (page
+     ID 8) to remove the redundant title + awkward gap above the hero.
+     Other pages keep their titles.
+   - Site wordmark ("GGPoGo.com") styled in Paytone One, sitting
+     beside the logo mark (also set the horizontal arrangement in
+     Customize → Header). Paytone One added to the font import.
+   - Header nav + footer compression rules from 2.1.1 retained.
+   (Companion homepage block v2.1.2: fixed the dangling "How we show
+   up" subheading to name events, added tape to all three cadence
+   cards with varied offsets so it reads intentionally, and added two
+   more ambient Poke Balls, boosting the lone faint one, so the motif
+   reads on purpose rather than random.)
    ------------------------------------------------------------
 
    Stack: Blocksy theme + WordPress block editor
@@ -102,7 +57,7 @@
    slot" trick is ever reverted, or a theme font setting changes.
    Harmless if Blocksy already loaded them (browser dedupes).
    =================== */
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&family=Caveat:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&family=Caveat:wght@500;600;700&family=Paytone+One&display=swap');
 
 
 /* ===================
@@ -313,9 +268,9 @@ body {
    The standard surface. Rotate inline (±0.8–1.5deg) for the
    arranged-by-hand look on secondary cards. */
 .gg-papercard {
-  background: var(--gg-paper);
+  background: #fff;
   border: 1px solid var(--gg-paper-edge);
-  box-shadow: 0 8px 20px -10px rgba(40, 30, 10, 0.35);
+  box-shadow: 0 10px 24px -12px rgba(40, 30, 10, 0.4), 0 2px 5px -2px rgba(40, 30, 10, 0.12);
   position: relative;
 }
 
@@ -630,12 +585,89 @@ footer.site-footer {
   }
 }
 
+/* ---- Blocksy footer container compression ----
+   The default Blocksy footer widget area adds vertical padding and,
+   if empty widget columns remain, a tall blank band above the custom
+   .gg-footer content. This trims Blocksy's own footer padding so the
+   footer sits tighter. NOTE: the real fix is removing the empty
+   widget columns in Customize → Footer (see the deploy notes); this
+   CSS is a backstop. Targets several Blocksy version wrappers. */
+.ct-footer [data-column],
+.ct-footer .ct-widget-area {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+[data-footer-rows] > *,
+.ct-footer-inner {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+/* Collapse an empty widgets row entirely if one is left behind. */
+.ct-footer .ct-widget-area:empty { display: none; }
+
+/* ---- Header nav spacing ----
+   Give the primary menu items even, comfortable spacing and keep long
+   menu labels from crowding short ones. Targets Blocksy's menu. */
+.ct-header .ct-menu-link,
+header .menu-item > a {
+  padding-left: 14px;
+  padding-right: 14px;
+  letter-spacing: 0.01em;
+}
+/* Slightly smaller nav type so a long label (like a page-title menu
+   item) doesn't dominate; keeps the row balanced. */
+.ct-header .menu-item,
+header .menu-item {
+  font-size: 14px;
+}
+
+/* ---- Site wordmark (Paytone One) ----
+   Styles the "GGPoGo.com" site title as a wordmark in Paytone One,
+   sitting beside the logo mark. Blocksy's Site Title typography
+   control should also set this; this rule is a backstop in case the
+   custom font doesn't apply cleanly there. Paytone One must be loaded
+   (Customize → Typography → add font). Falls back to Fredoka.
+   Targets Blocksy's site-title element candidates. */
+.site-title,
+.ct-logo-container .site-title,
+.site-title a,
+.ahfb-site-title,
+.site-branding .site-title {
+  font-family: 'Paytone One', 'Fredoka', sans-serif !important;
+  font-weight: 400; /* Paytone One ships a single weight */
+  color: var(--gg-navy);
+  letter-spacing: 0.005em;
+  line-height: 1;
+}
+/* Keep the logo mark + wordmark on one row, vertically centered.
+   (Also set the horizontal arrangement in Customize → Header.) */
+.ct-logo-container,
+.site-branding {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 
 /* ===================
    7. GLOBAL POLISH
    =================== */
 html { scroll-behavior: smooth; }
 a { transition: color 0.15s; }
+
+/* Hide the WordPress page title on the HOMEPAGE only (page ID 8).
+   The hero is the top of the page; a "Home" title is redundant and
+   adds an awkward gap above the hero. Other pages keep their titles.
+   Targets Blocksy's page-title wrappers; several candidates for
+   version resilience. If the title persists, there may also be a
+   per-page title toggle in the page editor / Blocksy page settings. */
+.page-id-8 .page-header,
+.page-id-8 .entry-header,
+.page-id-8 .ct-page-title,
+.page-id-8 h1.entry-title,
+.page-id-8 .page-title {
+  display: none;
+}
 
 
 /* ===================

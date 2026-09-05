@@ -1,0 +1,729 @@
+/* ============================================================
+   GGPoGo.com — Site-Wide Stylesheet
+   Version: 2.1.2
+   Last updated: 2026-09-01
+
+   FULL REPLACEMENT. Paste this entire file into
+   Appearance → Customize → Additional CSS, replacing whatever
+   is there. Then Publish (see deploy sequence at bottom).
+
+   Full historical changelog: see ggpogo-site-styles-CHANGELOG.md
+   (companion file). This header lists only the latest version.
+
+   ------------------------------------------------------------
+   2.1.2 — VISUAL POLISH (PATCH)
+
+   Bug/polish fixes, no new components. Additive CSS only; existing
+   markup unaffected.
+
+   - Papercards brightened to white (were same cream as the page, so
+     they blended in) with a slightly stronger border + shadow, so
+     cards lift off the paper background.
+   - Homepage page title ("Home") hidden on the homepage only (page
+     ID 8) to remove the redundant title + awkward gap above the hero.
+     Other pages keep their titles.
+   - Site wordmark ("GGPoGo.com") styled in Paytone One, sitting
+     beside the logo mark (also set the horizontal arrangement in
+     Customize → Header). Paytone One added to the font import.
+   - Header nav + footer compression rules from 2.1.1 retained.
+   (Companion homepage block v2.1.2: fixed the dangling "How we show
+   up" subheading to name events, added tape to all three cadence
+   cards with varied offsets so it reads intentionally, and added two
+   more ambient Poke Balls, boosting the lone faint one, so the motif
+   reads on purpose rather than random.)
+   ------------------------------------------------------------
+
+   Stack: Blocksy theme + WordPress block editor
+   Fonts: Fredoka (headings) · Nunito (body) · Caveat (accents)
+   Palette: Blue #1FA5DC · Blue-deep #0E5C9E · Green #7DC25C
+            Orange #F08838 · Gold #F5C842 (accents only)
+            Navy #0D2D52 · Paper #FFFCF2 · Parchment #d9d2c0
+
+   Color roles (locked, carried from 1.x):
+     Blue   — primary interactive, links
+     Green  — community/positive accent
+     Orange — Campfire, highlights, primary CTA
+     Gold   — small accents / tape / highlighter ONLY, never fills
+     Paper  — card surfaces
+     Ink    — body text, headings
+   ============================================================ */
+
+
+/* ===================
+   1. FONTS
+   Blocksy loads Fredoka, Nunito, and Caveat natively (set in
+   Customize → Typography). This @import is a SAFETY FALLBACK so
+   the primitives never lose their fonts if the Caveat "Pullquote
+   slot" trick is ever reverted, or a theme font setting changes.
+   Harmless if Blocksy already loaded them (browser dedupes).
+   =================== */
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700&family=Caveat:wght@500;600;700&family=Paytone+One&display=swap');
+
+
+/* ===================
+   2. CSS VARIABLES
+   Self-contained. Does not rely on Blocksy's palette variable
+   names, so primitives work anywhere regardless of theme state.
+   =================== */
+:root {
+  --gg-paper:        #FFFCF2;
+  --gg-parchment:    #d9d2c0;
+  --gg-paper-edge:   #E8DEC0;
+  --gg-paper-dim:    #fbf5e3;   /* stats band / inset surfaces */
+
+  --gg-blue:         #1FA5DC;
+  --gg-blue-deep:    #0E5C9E;
+  --gg-green:        #7DC25C;
+  --gg-green-deep:   #3F8A36;
+  --gg-orange:       #F08838;
+  --gg-orange-deep:  #C45A1F;
+  --gg-gold:         #F5C842;
+
+  --gg-navy:         #0D2D52;
+  --gg-ink-soft:     #3D5B82;
+  --gg-ink-mute:     #7A8FA8;
+
+  /* soft tint fills for icon squares (cadence grid, etc.) */
+  --gg-tint-blue:    #e7f5fb;
+  --gg-tint-orange:  #fdeee1;
+  --gg-tint-green:   #edf6e4;
+
+  --gg-radius:       16px;
+  --gg-radius-sm:    10px;
+  --gg-radius-card:  14px;
+
+  /* Paper grain — subtle multiply-blended fractal noise.
+     Used on the boxed content surface via ::after in section 3. */
+  --gg-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+}
+
+
+/* ===================
+   3. PAGE FRAME — paper card on parchment + grain
+   Blocksy's boxed layout already renders the content column as a
+   contained box on a parchment background (set in Customize).
+   This section adds the GRAIN overlay to that boxed surface and
+   makes sure the shadow reads like a physical card.
+
+   Blocksy's boxed container is #main or [data-content-area] wrap;
+   we target several candidates so the grain lands regardless of
+   the exact Blocksy version's wrapper. The grain is a fixed,
+   pointer-events:none overlay so it never blocks clicks.
+   =================== */
+body {
+  background-color: var(--gg-parchment);
+}
+
+/* Grain overlay on the boxed paper surface.
+   position:relative anchor + ::after texture. */
+.ct-container-boxed,
+[data-content-area="boxed"] .ct-container,
+#main.site-main {
+  position: relative;
+}
+
+.ct-container-boxed::after,
+[data-content-area="boxed"] .ct-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--gg-grain);
+  background-repeat: repeat;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.6;
+  z-index: 2;
+}
+
+
+/* ===================
+   4. PAPERCRAFT PRIMITIVES
+   The reusable 3a vocabulary. Ported verbatim (behavior-wise)
+   from the approved 3a design, with gg- prefixes to avoid
+   collision with Blocksy/Gutenberg classes.
+
+   Usage in Custom HTML blocks: apply the class + set width/height/
+   color inline where a primitive is meant to be sized/placed.
+   =================== */
+
+/* ---- 4a. Poké Ball (pure CSS) ----
+   Draw at any size: set width, height, and color inline.
+   The "color" is the ball's shell color; the band + center
+   button punch through in paper color.
+   e.g. <div class="gg-pball" style="width:30px;height:30px;color:var(--gg-blue)"></div> */
+.gg-pball {
+  border-radius: 50%;
+  background: currentColor;
+  position: relative;
+  flex: none;
+}
+.gg-pball::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 6%);
+  height: 12%;
+  background: var(--gg-paper);
+}
+.gg-pball::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26%;
+  height: 26%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--gg-paper);
+  box-shadow: 0 0 0 max(2px, 3%) currentColor;
+}
+
+/* ---- 4b. Washi tape ----
+   Position absolutely over a card edge; set width + top/left +
+   rotation inline. Multiply blend lets the paper show through. */
+.gg-tape {
+  position: absolute;
+  height: 30px;
+  background: rgba(245, 200, 66, 0.55);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  mix-blend-mode: multiply;
+}
+
+/* ---- 4c. Highlighter mark ----
+   Wrap a word/phrase. Organic asymmetric blob, hand-marked feel.
+   e.g. <span class="gg-mark">neighborhood</span> */
+.gg-mark {
+  position: relative;
+  z-index: 0;
+  white-space: nowrap;
+}
+.gg-mark::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -0.15em;
+  right: -0.15em;
+  top: 12%;
+  bottom: 8%;
+  background: var(--gg-gold);
+  transform: rotate(-1.2deg);
+  border-radius: 40% 60% 55% 45% / 60% 45% 55% 40%;
+  opacity: 0.85;
+}
+
+/* ---- 4d. Sticker badge ----
+   Pill with white border + drop shadow. Default orange; override
+   background inline for green/blue/gold variants. Rotate inline
+   for the "slapped on" look. */
+.gg-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: var(--gg-orange);
+  color: #fff;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.22);
+  border: 2.5px solid #fff;
+}
+
+/* ---- 4e. Polaroid ----
+   White frame with a bottom caption strip in Caveat. The .ph
+   child is the photo area; drop an <img> in it (object-fit:cover)
+   or leave the striped placeholder. Rotate inline. */
+.gg-polaroid {
+  background: #fff;
+  padding: 10px 10px 34px;
+  box-shadow: 0 12px 26px -8px rgba(40, 30, 10, 0.5);
+  position: relative;
+}
+.gg-polaroid .ph {
+  background: repeating-linear-gradient(135deg, #dfe7ea, #dfe7ea 9px, #d3dde1 9px, #d3dde1 18px);
+  position: relative;
+  overflow: hidden;
+}
+.gg-polaroid .ph img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.gg-polaroid .cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 6px;
+  text-align: center;
+  font-family: 'Caveat', cursive;
+  font-size: 20px;
+  color: #4a4436;
+}
+
+/* ---- 4f. Paper card ----
+   The standard surface. Rotate inline (±0.8–1.5deg) for the
+   arranged-by-hand look on secondary cards. */
+.gg-papercard {
+  background: #fff;
+  border: 1px solid var(--gg-paper-edge);
+  box-shadow: 0 10px 24px -12px rgba(40, 30, 10, 0.4), 0 2px 5px -2px rgba(40, 30, 10, 0.12);
+  position: relative;
+}
+
+/* ---- 4g. Buttons ----
+   Chunky with a hard "raised edge" shadow + soft drop.
+   .pri = orange, .blue = blue, .ghost = dashed outline.
+   The header Discord button uses .gg-btn.blue (referenced in the
+   session recap as ".gg-btn-blue" — both class forms are provided
+   below so either markup works). */
+.gg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 17px;
+  padding: 15px 26px;
+  border-radius: var(--gg-radius-card);
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18), 0 10px 18px -6px rgba(0, 0, 0, 0.3);
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.gg-btn.pri { background: var(--gg-orange); color: #fff; }
+.gg-btn.blue,
+.gg-btn-blue { background: var(--gg-blue); color: #fff; }
+.gg-btn.ghost {
+  background: transparent;
+  color: var(--gg-navy);
+  box-shadow: none;
+  border: 2px dashed var(--gg-ink-mute);
+}
+/* Squish on press — the button drops onto its shadow. */
+.gg-btn:active,
+.gg-btn-blue:active {
+  transform: translateY(3px);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18), 0 5px 10px -4px rgba(0, 0, 0, 0.3);
+  animation: none; /* cancel bounce mid-press so it doesn't fight the squish */
+}
+
+/* Playful bounce on hover — a quick lift-and-settle, plays once.
+   The ghost button (no raised shadow) gets a gentler version.
+   Respects reduced-motion preferences. */
+@keyframes gg-btn-bounce {
+  0%   { transform: translateY(0); }
+  35%  { transform: translateY(-6px); }
+  60%  { transform: translateY(-1px); }
+  80%  { transform: translateY(-3px); }
+  100% { transform: translateY(0); }
+}
+@media (hover: hover) {
+  .gg-btn:hover,
+  .gg-btn-blue:hover {
+    animation: gg-btn-bounce 0.5s ease;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gg-btn:hover,
+  .gg-btn-blue:hover { animation: none; }
+}
+/* Blocksy renders header buttons as <a class="ct-button">. Apply
+   .gg-btn-blue to the header Discord button via the button's
+   Advanced CSS class field, or wrap its label. Shadow treatment
+   above will attach. */
+.gg-btn-blue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 9px 18px;
+  border-radius: var(--gg-radius-sm);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15), 0 7px 12px -5px rgba(0, 0, 0, 0.25);
+}
+
+/* ---- 4h. Eyebrow (section label) ---- */
+.gg-eyebrow {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gg-orange);
+}
+
+/* ---- 4i. Caveat accent ---- */
+.gg-cav {
+  font-family: 'Caveat', cursive;
+}
+
+/* ---- 4j. Fredoka display helper ---- */
+.gg-fd {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+
+/* ===================
+   5. HOMEPAGE SECTIONS
+   Structural styles for the Home page Custom HTML block. The block
+   markup uses these classes; keeping the rules here (rather than
+   inline in the block) means spacing/responsive tweaks live in one
+   place. Section-scoped under .gg-home so they never leak to other
+   pages during the 2.1.0+ transition.
+   =================== */
+
+.gg-home {
+  color: var(--gg-navy);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.gg-home * { box-sizing: border-box; }
+
+/* horizontal rhythm — each band gets consistent inline padding */
+.gg-home .gg-band { padding-left: 46px; padding-right: 46px; }
+
+/* ---- Hero ---- */
+.gg-home .gg-hero {
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  gap: 48px;
+  padding-top: 56px;
+  padding-bottom: 56px;
+  align-items: center;
+  position: relative;
+}
+.gg-home .gg-hero h1 {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 60px;
+  line-height: 1.0;
+  margin: 0 0 22px;
+  color: var(--gg-navy);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.gg-home .gg-hero .gg-lede {
+  font-size: 19px;
+  color: var(--gg-ink-soft);
+  margin: 0 0 32px;
+  max-width: 30em;
+  line-height: 1.5;
+}
+
+/* ---- Cadence grid ---- */
+.gg-home .gg-cadence {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+.gg-home .gg-cadence .gg-papercard { padding: 24px; border-radius: var(--gg-radius-card); }
+.gg-home .gg-icon-sq {
+  width: 38px; height: 38px;
+  border-radius: var(--gg-radius-sm);
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ---- Photo wall ---- */
+.gg-home .gg-photowall {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  overflow: hidden;
+}
+.gg-home .gg-polaroid { width: 220px; flex: none; }
+.gg-home .gg-polaroid .ph { height: 160px; }
+
+/* ---- Stats band ---- */
+.gg-home .gg-stats {
+  background: var(--gg-paper-dim);
+  border-top: 1px solid var(--gg-paper-edge);
+  border-bottom: 1px solid var(--gg-paper-edge);
+  padding-top: 38px;
+  padding-bottom: 38px;
+  position: relative;
+}
+.gg-home .gg-stats-row {
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
+}
+.gg-home .gg-stat .n {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 46px;
+  color: var(--gg-blue-deep);
+  line-height: 1;
+  font-weight: 600;
+}
+.gg-home .gg-stat .l {
+  font-size: 13px;
+  color: var(--gg-ink-mute);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.gg-home .gg-stats .divider { width: 1px; background: var(--gg-paper-edge); }
+
+/* ---- Meet your ambassador ---- */
+.gg-home .gg-ambassador {
+  display: grid;
+  grid-template-columns: 0.7fr 1.3fr;
+  gap: 40px;
+  padding-top: 52px;
+  padding-bottom: 52px;
+  align-items: center;
+}
+
+/* ---- Closing CTA (Option B — paper, not navy slab) ----
+   A taped-down papercard note on the paper background, rather than
+   a full-bleed navy band. Lighter-weight close, in-voice. */
+.gg-home .gg-cta {
+  padding-top: 20px;
+  padding-bottom: 64px;
+  display: flex;
+  justify-content: center;
+}
+.gg-home .gg-cta .gg-papercard {
+  max-width: 640px;
+  width: 100%;
+  text-align: center;
+  padding: 40px 40px 44px;
+  border-radius: var(--gg-radius);
+  transform: rotate(-0.6deg);
+}
+.gg-home .gg-cta h2 {
+  font-family: 'Fredoka', sans-serif;
+  font-size: 34px;
+  color: var(--gg-navy);
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+.gg-home .gg-cta p {
+  font-size: 17px;
+  color: var(--gg-ink-soft);
+  margin: 0 0 26px;
+  max-width: 34em;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+
+/* ===================
+   6. FOOTER
+   Hairline top border (Blocksy's footer row only offers shape-
+   dividers, not a 1px border), plus styles for the custom footer
+   content block (gg-footer) that replaces the empty/too-tall
+   default footer widget area.
+   =================== */
+.ct-footer,
+[data-footer] .ct-footer-inner,
+footer.site-footer {
+  border-top: 1px solid var(--gg-paper-edge);
+}
+
+/* Custom footer content block. Drop the gg-footer HTML into a
+   Blocksy footer Custom HTML/HTML widget. This gives the footer real
+   content at a controlled height instead of an empty tall band. */
+.gg-footer {
+  font-family: 'Nunito', sans-serif;
+  color: var(--gg-ink-soft);
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 30px 46px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.gg-footer .gg-foot-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.gg-footer .gg-foot-brand img { height: 34px; width: auto; display: block; }
+.gg-footer .gg-foot-name {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 600;
+  font-size: 17px;
+  color: var(--gg-navy);
+  line-height: 1.1;
+}
+.gg-footer .gg-foot-tag {
+  font-size: 12px;
+  color: var(--gg-ink-mute);
+  line-height: 1.2;
+}
+.gg-footer .gg-foot-links {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+.gg-footer .gg-foot-links a {
+  font-family: 'Fredoka', sans-serif;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--gg-blue-deep);
+  text-decoration: none;
+}
+.gg-footer .gg-foot-links a:hover { color: var(--gg-blue); }
+
+@media (max-width: 700px) {
+  .gg-footer {
+    padding: 24px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+}
+
+/* ---- Blocksy footer container compression ----
+   The default Blocksy footer widget area adds vertical padding and,
+   if empty widget columns remain, a tall blank band above the custom
+   .gg-footer content. This trims Blocksy's own footer padding so the
+   footer sits tighter. NOTE: the real fix is removing the empty
+   widget columns in Customize → Footer (see the deploy notes); this
+   CSS is a backstop. Targets several Blocksy version wrappers. */
+.ct-footer [data-column],
+.ct-footer .ct-widget-area {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+[data-footer-rows] > *,
+.ct-footer-inner {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+/* Collapse an empty widgets row entirely if one is left behind. */
+.ct-footer .ct-widget-area:empty { display: none; }
+
+/* ---- Header nav spacing ----
+   Give the primary menu items even, comfortable spacing and keep long
+   menu labels from crowding short ones. Targets Blocksy's menu. */
+.ct-header .ct-menu-link,
+header .menu-item > a {
+  padding-left: 14px;
+  padding-right: 14px;
+  letter-spacing: 0.01em;
+}
+/* Slightly smaller nav type so a long label (like a page-title menu
+   item) doesn't dominate; keeps the row balanced. */
+.ct-header .menu-item,
+header .menu-item {
+  font-size: 14px;
+}
+
+/* ---- Site wordmark (Paytone One) ----
+   Styles the "GGPoGo.com" site title as a wordmark in Paytone One,
+   sitting beside the logo mark. Blocksy's Site Title typography
+   control should also set this; this rule is a backstop in case the
+   custom font doesn't apply cleanly there. Paytone One must be loaded
+   (Customize → Typography → add font). Falls back to Fredoka.
+   Targets Blocksy's site-title element candidates. */
+.site-title,
+.ct-logo-container .site-title,
+.site-title a,
+.ahfb-site-title,
+.site-branding .site-title {
+  font-family: 'Paytone One', 'Fredoka', sans-serif !important;
+  font-weight: 400; /* Paytone One ships a single weight */
+  color: var(--gg-navy);
+  letter-spacing: 0.005em;
+  line-height: 1;
+}
+/* Keep the logo mark + wordmark on one row, vertically centered.
+   (Also set the horizontal arrangement in Customize → Header.) */
+.ct-logo-container,
+.site-branding {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+
+/* ===================
+   7. GLOBAL POLISH
+   =================== */
+html { scroll-behavior: smooth; }
+a { transition: color 0.15s; }
+
+/* Hide the WordPress page title on the HOMEPAGE only (page ID 8).
+   The hero is the top of the page; a "Home" title is redundant and
+   adds an awkward gap above the hero. Other pages keep their titles.
+   Targets Blocksy's page-title wrappers; several candidates for
+   version resilience. If the title persists, there may also be a
+   per-page title toggle in the page editor / Blocksy page settings. */
+.page-id-8 .page-header,
+.page-id-8 .entry-header,
+.page-id-8 .ct-page-title,
+.page-id-8 h1.entry-title,
+.page-id-8 .page-title {
+  display: none;
+}
+
+
+/* ===================
+   8. MOBILE RESPONSIVENESS
+   The homepage grids collapse to single-column; the stats band
+   wraps to a 2x2; the hero photo card stacks under the copy.
+   =================== */
+@media (max-width: 900px) {
+  .gg-home .gg-band { padding-left: 24px; padding-right: 24px; }
+
+  .gg-home .gg-hero {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+  .gg-home .gg-hero h1 { font-size: 40px; }
+  .gg-home .gg-hero .gg-lede { font-size: 17px; }
+
+  .gg-home .gg-cadence { grid-template-columns: 1fr; gap: 16px; }
+
+  .gg-home .gg-ambassador {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+  .gg-home .gg-ambassador .gg-polaroid { margin: 0 auto; }
+
+  /* Stats: 2x2 grid instead of a single overflowing row */
+  .gg-home .gg-stats-row { flex-wrap: wrap; gap: 24px 0; }
+  .gg-home .gg-stat { flex: 0 0 50%; }
+  .gg-home .gg-stats .divider { display: none; }
+  .gg-home .gg-stat .n { font-size: 38px; }
+
+  /* Photo wall: allow horizontal scroll rather than clipping */
+  .gg-home .gg-photowall {
+    overflow-x: auto;
+    padding-bottom: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .gg-home .gg-cta { padding-bottom: 48px; }
+  .gg-home .gg-cta h2 { font-size: 26px; }
+}
+
+@media (max-width: 480px) {
+  .gg-home .gg-hero h1 { font-size: 32px; }
+}
+
+
+/* ============================================================
+   DEPLOY SEQUENCE (both cache layers are required):
+     1. Paste this whole file into Additional CSS
+     2. Publish
+     3. SiteGround → Purge SG Cache
+     4. Cloudflare → Custom Purge (or Purge Everything)
+     5. Hard reload in an incognito window to confirm
+   ============================================================ */

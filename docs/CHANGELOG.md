@@ -155,3 +155,56 @@ This version rolls up all the additive work done after the 2.0.0 foundation ship
 - Live member count (the tracker's `/stats` endpoint exposes it — see below — but wiring deferred as the least-critical stat).
 - About / Events / Resources / Contact page treatments → 2.2.0+.
 - Motion pass beyond the button bounce (scroll fade-ins, stat counters) → later.
+
+---
+
+### 2.1.1 — Copy + Spacing Fixes (PATCH)
+
+Polish pass responding to a homepage review. No new components; additive CSS only, existing markup unaffected.
+
+**Copy (homepage block):**
+- **Removed all em dashes from visible copy.** Em dashes read as an AI-generation tell and also violate the project's no-long-dashes style rule. Recast into natural sentence breaks, commas, and periods throughout (hero lede, all three cadence descriptions, photo-wall caption, ambassador bio, CTA). Code comments retain dashes (they don't render).
+- **New tagline:** "Your Pokémon GO crew, wherever you're from." Replaces the longer, more awkward "A Garden Grove Pokémon GO community that shows up together." Deliberately non-geo-specific to welcome visitors and out-of-town trainers, not just locals. The `.gg-mark` highlight now wraps "crew."
+- **Reworked lede** to carry the Garden Grove specifics the tagline dropped, while staying welcoming ("Locals and visitors alike are always welcome").
+- Softened a couple of Caveat asides that read as trying-too-hard ("the cadence, roughly ↓" → "here's roughly how it goes"), and removed the ♥ from "just show up" and the ▸ triangles from the CTA buttons (replaced with clean → arrows).
+
+**Fake-button fix (homepage block):**
+- The **"Legendary rotation" element** in the Next Event card was a `.gg-sticker` — styled like a clickable pill (shadow, white border) but inert, so it read as a broken button. Replaced with a **decorative paper tag** (flatter, slightly rotated, tint-fill, no button affordances) that shows the event's **real type**, derived live from the event title via `typeLabel()` (Raid Hour / Community Day / Major event), and hides itself entirely if the type isn't recognized rather than mislabeling. Fallback state shows "Raid Hour" to match the fallback event.
+
+**CSS (this file):**
+- **Blocksy footer container compression** — trims the empty vertical band above the custom `.gg-footer` by zeroing Blocksy's footer widget-area padding and hiding empty widget areas. The real fix remains removing the empty footer widget columns in Customize → Footer; this CSS is a backstop.
+- **Header primary-nav spacing** — even left/right padding on menu links plus slightly smaller nav type, so a long menu label (e.g. a page-title-length item) doesn't crowd the shorter ones or unbalance the row.
+
+**Also cleaned:** the in-file changelog header was trimmed to list only the latest version (2.1.1), per the project rule that the companion CHANGELOG.md carries full history. Prior in-file versions (2.1.0, 2.0.0 details) were removed from the stylesheet header; their full entries remain here.
+
+**Reviewer-flagged, deferred / needs Eric:**
+- Removing empty Blocksy footer widget columns (builder step; CSS backstop is in place).
+- The long "Connecting Garden Grove PoGo Trainers" menu item is a page-title being used as a nav label — consider a shorter menu label in Appearance → Menus.
+- Confirm internal link slugs (`/events/`, `/about/`, `/contact/`) match the live page slugs.
+- The hero "Ambassador-hosted" gold sticker is also a decorative `.gg-sticker` that looks clickable; left as-is (clearly a label in context) but noted for consistency.
+
+---
+
+### 2.1.2 — Visual Polish (PATCH)
+
+Second polish pass from a homepage review. No new components; additive CSS plus copy/markup tweaks.
+
+**Card contrast (CSS):**
+- **Papercards brightened to white** (`#fff`) with a slightly stronger border and a two-layer shadow. They were previously `--gg-paper` (`#FFFCF2`), identical to the page background, so cards blended into the page. White lifts them off the cream without changing the palette philosophy. This also makes the colored icon-square tints read better by contrast.
+
+**Homepage title (CSS):**
+- **Hid the WordPress page title on the homepage only** (scoped to `.page-id-8`). The "Home" heading above the hero was redundant and created an awkward gap. Other pages keep their titles. If it persists, there may also be a per-page title toggle in Blocksy's page settings.
+
+**Wordmark (CSS + Blocksy):**
+- **Site title "GGPoGo.com" styled in Paytone One**, sitting beside the logo mark instead of stacked under it. Paytone One added to the `@import` fallback and applied via a `.site-title` rule (backstop for Blocksy's Site Title typography control). The logo+name horizontal arrangement is also a Customize → Header setting.
+
+**Homepage block copy/markup:**
+- **Fixed the dangling cadence subheading** "weekly, monthly & the big annual ones" (no noun — referenced nothing) → "our events, weekly to yearly".
+- **Tape on all three cadence cards** with varied widths/offsets/rotations. Previously only the middle card had tape, which read as accidental. Now consistent-but-organic across all three, with matching slight card rotations.
+- **Two additional ambient Poké Balls** (ambassador section, green; CTA section, orange) plus boosted opacity on the lone hero ball (was 0.08, too faint to read). All three are `pointer-events:none` behind content, with `overflow:hidden` on their parent sections so they can't create scrollbars. The motif now reads as intentional rather than one random shape.
+
+**Reviewer-flagged, deferred / needs Eric (carried from 2.1.1, still open):**
+- Remove empty Blocksy footer widget columns (builder step; CSS backstop in place).
+- Set the logo + site-title horizontal arrangement and assign Paytone One to Site Title in Customize → Header/Typography (CSS backstop in place).
+- The long "Connecting Garden Grove PoGo Trainers" menu item — shorten in Appearance → Menus. (Note: the menu in the latest screenshot now shows a clean "HOME" item, so this may already be resolved.)
+- Confirm internal link slugs (`/events/`, `/about/`, `/contact/`).
