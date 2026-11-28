@@ -9,7 +9,7 @@ First-time setup for a **new** repo to version-control the website files (separa
 - Git installed and configured (you already have this from the Event Tools repo).
 - Decide where the repo lives locally. Suggested, matching your Event Tools path pattern:
   ```
-  C:\Users\niani\Documents\ggpogo-website
+  C:\Users\niani\Documents\GGPoGo\Code\ggpogo-website
   ```
 
 ## Step 1 — Unzip the repo files
@@ -35,7 +35,7 @@ ggpogo-website\
 Open a terminal in that folder (Shift-right-click → "Open PowerShell window here", or `cd` to it):
 
 ```bash
-cd C:\Users\niani\Documents\ggpogo-website
+cd C:\Users\niani\Documents\GGPoGo\Code\ggpogo-website
 git init
 git branch -M main
 ```
