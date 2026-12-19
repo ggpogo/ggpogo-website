@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-19T03:49:28.093Z",
+ "generatedAt": "2026-12-19T03:50:36.551Z",
  "source": "ScrapedDuck / Leek Duck, plus data/event-schedules.json",
  "event": {
   "id": "clone-special-raid-day-2026",
@@ -82,7 +82,7 @@
    "Armored Mewtwo knows Psystrike",
    "No shiny Clone Pokémon or shiny Armored Mewtwo"
   ],
-  "note": "Wave timing (no eggs, a new wave every 30 minutes lasting 25) reported by players in Australia, where the event started first.",
+  "note": "Wave timing as reported by players in Australia, where the event started first.",
   "detailed": true
  }
 }
