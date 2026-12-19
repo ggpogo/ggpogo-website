@@ -1,0 +1,18 @@
+{
+  "dependencies": {
+    "s2-geometry": "1.2.10"
+  },
+  "name": "ggpogo-poi-refresh",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Weekly refresh of Garden Grove Park POIs for the ggpogo.com map.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "refresh": "node src/refresh.js",
+    "preview": "node src/refresh.js --dry-run",
+    "test": "node --test test/*.test.js"
+  }
+}

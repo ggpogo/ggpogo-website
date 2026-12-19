@@ -1,0 +1,60 @@
+name: Park POI refresh
+
+# Refreshes data/park-pois.json for the Garden Grove Park map on ggpogo.com.
+# Gyms, PokéStops and routes come from Campfire (no sign-in). Power Spot status
+# comes from Wayfarer and needs the WAYFARER_SESSION and WAYFARER_XSRF secrets.
+# Whatever part of the refresh works gets saved; a failed run means GitHub emails
+# you, usually because the Wayfarer cookies expired (see tools/poi-refresh/README.md).
+
+on:
+  schedule:
+    - cron: "37 21 * * 1"   # Mondays 21:37 UTC (1:37 PM PST / 2:37 PM PDT)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: poi-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/poi-refresh
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/poi-refresh/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - name: Refresh POIs
+        id: refresh
+        continue-on-error: true
+        env:
+          WAYFARER_SESSION: ${{ secrets.WAYFARER_SESSION }}
+          WAYFARER_XSRF: ${{ secrets.WAYFARER_XSRF }}
+        run: npm run refresh
+      - name: Commit data
+        working-directory: .
+        run: |
+          if git diff --quiet -- data/park-pois.json; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/park-pois.json
+          git commit -m "Refresh park POIs"
+          git push
+      - name: Report problems
+        if: steps.refresh.outcome == 'failure'
+        run: |
+          echo "The refresh needs attention. See the run summary for details."
+          exit 1
