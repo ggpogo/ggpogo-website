@@ -1,0 +1,479 @@
+<!-- ============================================================
+     GGPoGo.com MAP PAGE — 3a papercraft
+     Deliverable version: 2.1.0
+     Paste into a single Custom HTML block on the Map page (ID 319).
+     Requires ggpogo-site-styles.css (v2.1.2+) in Additional CSS.
+     Reuses the .gg-home section styles (bands, papercards, cadence
+     grid, CTA note) so this page matches the homepage.
+
+     2.0.0 — Rebuilt in the papercraft design. The old v1.x page used
+     Astra-era classes (gg-page-header, gg-map-card, gg-card-icon,
+     gg-cta-band) that the 2.x stylesheet no longer defines, which is
+     why its icons rendered ~600px wide. Google My Maps embed replaced
+     with the GGPoGo Park Map block (deliverables/park-map-block.html),
+     which loads weekly refreshed POIs from data/park-pois.json.
+     2.1.0 — Park map block v0.4.0: Event day shows the next real raid
+     or Max Battle event (data/next-event.json), and campsite gyms no
+     longer glow like Power Spots.
+     ============================================================ -->
+
+<div class="gg-home">
+
+  <!-- ---------- INTRO ---------- -->
+  <section class="gg-band" style="padding-top:34px;padding-bottom:18px">
+    <span class="gg-eyebrow">Garden Grove Park</span>
+    <h2 class="gg-fd" style="font-size:34px;color:var(--gg-navy);margin:6px 0 4px;line-height:1.1">Find your way around the park</h2>
+    <p class="gg-cav" style="font-size:20px;color:var(--gg-orange);margin:0 0 10px">every gym, stop and Power Spot</p>
+    <p style="margin:0;max-width:40em;color:var(--gg-ink-soft)">Tap a pin for its name and a Google Maps link, filter by type, trace one of the community routes, or play an event day to see what each gym is hosting.</p>
+  </section>
+
+  <!-- ---------- MAP ---------- -->
+  <section class="gg-band" style="padding-top:6px;padding-bottom:30px">
+<!-- GGPoGo Park Map v0.4.0 · WordPress Custom HTML block for ggpogo.com/map/ · built from tools/park-map/template.html -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&amp;family=Caveat:wght@700&amp;display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+#ggm{--paper:#FFFCF2;--card:#fff;--edge:#E8DEC0;--ink:#0D2D52;--soft:#3D5B82;--mute:#7A8FA8;--blue:#1FA5DC;--deep:#0E5C9E;--navy:#0D2D52;--orange:#F08838;--odeep:#C45A1F;--gold:#F5C842;--green:#7DC25C;--pink:#D9468F}
+#ggm *{box-sizing:border-box;min-width:0}
+#ggm{background:var(--paper);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip}
+#ggm button{font:inherit;color:inherit;cursor:pointer}
+#ggm button:focus-visible,#ggm a:focus-visible,#ggm input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#ggm *,#ggm *::before,#ggm *::after{animation:none!important;transition:none!important}
+}
+#ggm .app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:min(82vh,820px);border-radius:16px;overflow:hidden;border:2px solid #E8DEC0}
+#ggm .stage{position:relative;background:#e9e4d2}
+#ggm #map{position:absolute;inset:0}
+#ggm .load{position:absolute;inset:0;display:grid;place-items:center;color:#3D5B82;font-weight:500}
+#ggm .hud{position:absolute;top:16px;left:16px;right:16px;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+#ggm .tag{background:var(--orange);color:#fff;font-weight:700;font-size:13px;padding:3px 10px;border-radius:6px;letter-spacing:.02em;box-shadow:0 2px 0 var(--odeep)}
+#ggm .big{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:700;color:#fff;text-shadow:0 2px 0 #0D2D52,0 0 18px rgba(13,45,82,.55)}
+#ggm .script{font:700 clamp(24px,3.6vw,32px)/1 Caveat,cursive;color:var(--gold);text-shadow:0 2px 0 #0D2D52;margin-top:-4px}
+#ggm .pill{background:#0D2D52;color:#fff;font-weight:600;font-size:14px;padding:4px 12px;border-radius:999px;border:2px solid rgba(255,255,255,.85)}
+#ggm .hud.calm .big{font-size:clamp(26px,4vw,36px)}
+#ggm .note{position:absolute;left:12px;bottom:12px;max-width:min(320px,calc(100% - 24px));background:rgba(255,252,242,.94);color:#3D5B82;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid #E8DEC0}
+#ggm .note[hidden]{display:none}
+#ggm .side{background:var(--paper);border-left:1px solid var(--edge);overflow-y:auto;padding:18px 18px 28px;display:flex;flex-direction:column;gap:22px}
+#ggm .side h1{font-size:26px;line-height:1.1;margin:0;font-weight:700}
+#ggm .side h2{font-size:17px;margin:0 0 8px;font-weight:600}
+#ggm .lede{margin:4px 0 0;color:var(--soft);font-size:15px}
+#ggm .chips{display:flex;flex-wrap:wrap;gap:8px}
+#ggm .chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border-radius:999px;border:2px solid var(--edge);background:var(--card);font-weight:500;font-size:15px}
+#ggm .chip[aria-pressed=false]{opacity:.45}
+#ggm .chip b{font-weight:600;color:var(--soft)}
+#ggm .ico{width:26px;height:26px;flex:none}
+#ggm .key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--soft)}
+#ggm .key span{display:flex;align-items:center;gap:6px}
+#ggm .key .ico{width:20px;height:20px}
+#ggm .key small{flex-basis:100%;font-size:13px;color:var(--mute)}
+#ggm .tabs{display:flex;gap:6px;background:var(--card);border:2px solid var(--edge);border-radius:12px;padding:4px}
+#ggm .tabs button{flex:1;min-height:40px;border:0;border-radius:8px;background:none;font-weight:600;color:var(--soft)}
+#ggm .tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+#ggm .pane[hidden]{display:none}
+#ggm .footer{font-size:13px;color:var(--mute);margin-top:auto}
+#ggm .footer a{color:var(--deep)}
+#ggm .rlist{display:flex;flex-direction:column;gap:6px;max-height:440px;overflow-y:auto;padding-right:2px}
+#ggm .r{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--edge);background:var(--card);text-align:left;font-weight:500;font-size:15px}
+#ggm .r span:last-child{flex:none;color:var(--mute);font-size:13px;font-weight:400}
+#ggm .r[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 5px 0 0 var(--blue)}
+#ggm .row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+#ggm .ghost{min-height:36px;padding:4px 12px;border-radius:8px;border:2px solid var(--edge);background:none;font-size:14px;font-weight:500}
+#ggm input[type=search]{width:100%;font:inherit;font-size:16px;padding:8px 12px;min-height:44px;border-radius:10px;border:2px solid var(--edge);background:var(--card);color:var(--ink);margin-bottom:8px}
+#ggm .ctrl{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+#ggm .play{width:52px;height:52px;flex:none;border-radius:50%;border:0;background:var(--orange);color:#fff;box-shadow:0 3px 0 var(--odeep);display:grid;place-items:center}
+#ggm .play svg{width:22px;height:22px}
+#ggm .evname{font-weight:600;line-height:1.2}
+#ggm .evname small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+#ggm .steps{display:flex;flex-direction:column;gap:4px;position:relative}
+#ggm .st{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center;min-height:48px;padding:6px 10px;border-radius:10px;border:2px solid transparent;background:none;text-align:left}
+#ggm .st time{font-weight:600;font-size:15px}
+#ggm .st span{font-size:14px;color:var(--soft);line-height:1.3}
+#ggm .st span b{display:block;color:var(--ink);font-weight:500;font-size:15px}
+#ggm .st[aria-current=true]{background:var(--card);border-color:var(--orange)}
+#ggm .sample{font-size:13px;color:var(--mute);margin:10px 0 0}
+#ggm .evname a{display:inline-block;font-size:13px;font-weight:500;color:var(--deep);margin-top:2px}
+#ggm .bon{margin:12px 0 0;padding:10px 12px 10px 28px;background:var(--card);border:2px solid var(--edge);border-radius:10px;font-size:14px;color:var(--soft)}
+#ggm .bon:empty{display:none}
+#ggm .bon li{margin:2px 0}
+#ggm .st time{font-variant-numeric:tabular-nums}
+#ggm .play:disabled{opacity:.4;cursor:default}
+#ggm .pin{display:grid;place-items:center;cursor:pointer;transition:transform .2s,opacity .25s}
+#ggm .pin svg{display:block;filter:drop-shadow(0 2px 1px rgba(13,45,82,.35))}
+#ggm .pin:hover{transform:scale(1.15)}
+#ggm .pin.off{opacity:0;pointer-events:none}
+#ggm .pin.dim>svg{opacity:.3}
+#ggm .camp.spot svg [stroke="#fff"]{stroke:#F5C842}
+#ggm .raid{position:absolute;bottom:100%;left:50%;transform:translate(-50%,-2px);white-space:nowrap;font:700 11px/1 Fredoka,sans-serif;color:#fff;padding:4px 7px;border-radius:999px;border:2px solid #fff;animation:pop .35s ease-out}
+#ggm .raid.t1{background:#E9629F}
+#ggm .raid.t3{background:#F08838}
+#ggm .raid.t5{background:#5b3fa8}
+#ggm .raid.tmega{background:#0E5C9E}
+#ggm .raid.tshadow{background:#3a2a5c}
+#ggm .raid.tmax{background:#C2185B}
+#ggm .raid.egg{background:#FFFCF2;color:#0D2D52;border-color:currentColor}
+#ggm .raid.egg.t1{color:#C2185B}
+#ggm .raid.egg.t3{color:#C45A1F}
+#ggm .raid.egg.t5{color:#5b3fa8}
+#ggm .raid.egg.tmega{color:#0E5C9E}
+@keyframes pop{from{transform:translate(-50%,6px) scale(.4);opacity:0}
+}
+.maplibregl-popup-content{font:15px/1.4 Fredoka,sans-serif;color:#0D2D52;border-radius:12px;padding:12px 14px;background:#FFFCF2}
+#ggm .pop b{display:block;font-size:16px;font-weight:600}
+#ggm .pop small{color:#7A8FA8}
+#ggm .pop a{display:inline-block;margin-top:6px;color:#0E5C9E;font-weight:500}
+@media (max-width:820px){#ggm .app{grid-template-columns:1fr;height:auto}
+#ggm .stage{height:62vh;min-height:380px}
+#ggm .side{border-left:0;border-top:1px solid var(--edge)}
+}
+#ggm button,#ggm input{margin:0;text-transform:none;letter-spacing:normal;line-height:1.3;font-family:Fredoka,system-ui,sans-serif}
+#ggm h1,#ggm h2{font-family:Fredoka,system-ui,sans-serif;color:var(--ink);letter-spacing:normal;text-transform:none}
+#ggm p{margin-bottom:0}
+</style>
+<div id="ggm">
+<div class="app">
+<div class="stage">
+<div id="map"></div>
+<div class="load" id="load">Loading map…</div>
+<div class="hud calm" id="hud">
+<span class="tag">Garden Grove Park</span>
+<span class="big" id="hTime">76 POIs</span>
+<span class="script" id="hSub">PokéStops, Gyms and Power Spots</span>
+<span class="pill" id="hPill">20 gyms · 38 stops · 18 Power Spots</span>
+</div>
+<div class="note" id="note" hidden>Street basemap is off in this preview. It loads automatically once the map is hosted on ggpogo.com.</div>
+</div>
+
+<aside class="side">
+<div>
+<h1>Garden Grove Park map</h1>
+<p class="lede">Tap a pin for details. Filter by type, trace a community route, or play an event day.</p>
+</div>
+<div>
+<h2>Show on map</h2>
+<div class="chips" id="chips"></div>
+<div class="key" id="key"></div>
+</div>
+<div class="tabs" role="tablist">
+<button role="tab" id="tabR" aria-selected="true">Routes</button>
+<button role="tab" id="tabE" aria-selected="false">Event day</button>
+</div>
+
+<div class="pane" id="paneR">
+<div class="row"><h2 style="margin:0">Community routes <span id="rCount" style="color:var(--mute);font-weight:400"></span></h2><button class="ghost" id="rAll" aria-pressed="false">Show all</button></div>
+<input type="search" id="rq" placeholder="Search routes" aria-label="Search routes">
+<div class="rlist" id="rlist"></div>
+</div>
+
+<div class="pane" id="paneE" hidden>
+<div class="ctrl">
+<button class="play" id="play" aria-label="Play event day"></button>
+<div class="evname" id="evName"></div>
+</div>
+<div class="steps" id="steps"></div>
+<ul class="bon" id="evBon"></ul>
+<p class="sample" id="evNote"></p>
+</div>
+
+<p class="footer">POI and route data from Campfire and Wayfarer, using the method from Topi's <a href="https://map.cmpf-tools.de/">cmpf-tools</a> map. <span id="asof"></span></p>
+</aside>
+</div>
+
+
+<script type="application/json" id="data">{"area":"Garden Grove Park","source":"Campfire (gyms, PokéStops, routes) and Wayfarer (Power Spots), via the method in topi314/campfire-map","poisAsOf":"2026-12-19T03:22:31.591Z","powerSpotsAsOf":"2026-12-19T03:22:31.591Z","pois":[{"n":"Atlantis Mermaid Mural","t":"gym","c":[-117.967902,33.765263],"sm":1},{"n":"Atlantis Play Center - Serpent and the Vikings","t":"gym","c":[-117.966929,33.764756],"sm":1},{"n":"Garden Grove Arena Soccer Park Plaque","t":"gym","c":[-117.965733,33.760941],"sm":1},{"n":"Garden Grove Campsite","t":"gym","c":[-117.968216,33.760395],"sm":1,"camp":1},{"n":"Garden Grove Campsite","t":"gym","c":[-117.96768,33.76114],"sm":1,"camp":1},{"n":"Garden Grove Campsite","t":"gym","c":[-117.968173,33.761844],"sm":1,"camp":1},{"n":"Garden Grove Campsite","t":"gym","c":[-117.966156,33.761987],"sm":1,"camp":1},{"n":"Garden Grove Campsite","t":"gym","c":[-117.96731,33.762027],"sm":1,"camp":1},{"n":"Garden Grove Campsite","t":"gym","c":[-117.966339,33.762527],"sm":1,"camp":1},{"n":"Garden Grove Campsite","t":"gym","c":[-117.96732,33.762754],"sm":1,"camp":1},{"n":"Garden Grove Campsite","t":"gym","c":[-117.966618,33.762933],"sm":1,"camp":1},{"n":"Garden Grove Campsite","t":"gym","c":[-117.967846,33.763084],"sm":1,"camp":1},{"n":"Garden Grove Campsite","t":"gym","c":[-117.966848,33.764043],"sm":1,"camp":1},{"n":"Garden Grove Campsite","t":"gym","c":[-117.966349,33.764685],"sm":1,"camp":1},{"n":"Garden Grove Park","t":"gym","c":[-117.968091,33.759665],"sm":1},{"n":"Garden Grove Park Announcements Board","t":"gym","c":[-117.965895,33.759802],"sm":1},{"n":"Garden Grove Park Baseball","t":"gym","c":[-117.966389,33.760526],"sm":1},{"n":"Orange Wall Relief Carving","t":"gym","c":[-117.965879,33.765532],"sm":1},{"n":"Soka Cherry Tree Grove","t":"gym","c":[-117.968039,33.764398],"sm":1},{"n":"Wall painting","t":"gym","c":[-117.96862,33.760173],"sm":1},{"n":"AMD Shrub Art","t":"stop","c":[-117.969207,33.759623]},{"n":"Atlantis Play Center Gate","t":"stop","c":[-117.968013,33.764637]},{"n":"Garden Grove Basketball Hoop","t":"stop","c":[-117.966243,33.763602]},{"n":"Garden Grove Campsite","t":"stop","c":[-117.967567,33.759717],"camp":1},{"n":"Garden Grove Campsite","t":"stop","c":[-117.966027,33.761189],"camp":1},{"n":"Garden Grove Campsite","t":"stop","c":[-117.967825,33.761662],"camp":1},{"n":"Garden Grove Campsite","t":"stop","c":[-117.965915,33.762103],"camp":1},{"n":"Garden Grove Campsite","t":"stop","c":[-117.967631,33.762527],"camp":1},{"n":"Garden Grove Campsite","t":"stop","c":[-117.96695,33.762817],"camp":1},{"n":"Garden Grove Campsite","t":"stop","c":[-117.967744,33.763927],"camp":1},{"n":"Garden Grove community skate park","t":"stop","c":[-117.966899,33.763352]},{"n":"Garden Grove Park","t":"stop","c":[-117.966044,33.759692]},{"n":"Garden Grove Park announcement board","t":"stop","c":[-117.968102,33.763636]},{"n":"Garden grove park football field","t":"stop","c":[-117.967714,33.760656]},{"n":"Garden grove park large gazebo","t":"stop","c":[-117.967794,33.763676]},{"n":"Garden Grove Park Natural Habitat and Sanctuary","t":"stop","c":[-117.966145,33.765134]},{"n":"Garden Grove Park Northeast Baseball Field","t":"stop","c":[-117.966779,33.761165]},{"n":"Garden Grove Park Northwest Baseball Field","t":"stop","c":[-117.968154,33.761048]},{"n":"Garden Grove Park Pedestrian Access Tunnel","t":"stop","c":[-117.965854,33.76608]},{"n":"Garden grove park playground","t":"stop","c":[-117.966589,33.761847]},{"n":"Garden Grove Park Small Gazebo (A)","t":"stop","c":[-117.967445,33.761896]},{"n":"Garden Grove Park Small Gazebo (B)","t":"stop","c":[-117.967409,33.762333]},{"n":"Garden Grove Park Small Gazebo (C)","t":"stop","c":[-117.967016,33.762361]},{"n":"Garden Grove Park South Baseball Field","t":"stop","c":[-117.96694,33.759822]},{"n":"Garden Grove Park Southeast Baseball Field","t":"stop","c":[-117.96607,33.760365]},{"n":"Garden Grove Sports \u0026 Recreation Center","t":"stop","c":[-117.96619,33.764137]},{"n":"GG Parks Make Life Better!","t":"stop","c":[-117.965899,33.760486]},{"n":"Greenfields Exercising Park Equipment","t":"stop","c":[-117.967136,33.763783]},{"n":"King Neptune","t":"stop","c":[-117.967287,33.764514]},{"n":"Lee D. Barr Memorial Field","t":"stop","c":[-117.968167,33.761294]},{"n":"No Longer a Choice","t":"stop","c":[-117.96804,33.762556]},{"n":"Nothing is more precious","t":"stop","c":[-117.966857,33.76049]},{"n":"Parks Make Life Better!","t":"stop","c":[-117.96594,33.761658]},{"n":"Pink Playground","t":"stop","c":[-117.968221,33.765335]},{"n":"Smoove Shop","t":"stop","c":[-117.966748,33.759069]},{"n":"sparky shark","t":"stop","c":[-117.967348,33.765417]},{"n":"Summerset Estates","t":"stop","c":[-117.968439,33.759291]},{"n":"Summerset Estates Pool","t":"stop","c":[-117.96931,33.758706]},{"n":"Tâm An #2 Bánh Hỏi Rạch Giá","t":"stop","c":[-117.966661,33.758964]},{"n":"Tasty Sandwiches","t":"stop","c":[-117.966118,33.758911]},{"n":"The Garden Grove Barking Lot","t":"stop","c":[-117.966199,33.764466]},{"n":"Welcome to Garden Grove Park!","t":"stop","c":[-117.967092,33.761941]},{"n":"Yellow Dolphin","t":"stop","c":[-117.967025,33.764798]},{"id":"35bf8f1f476133bd9c9d93e1c721b3ef.16","n":"Al Carrisoza Memorial Rose Garden","t":"spot","i":1,"c":[-117.967514,33.765144]},{"id":"11a3785b8aa14988898d0c3c757c48c2.23","n":"Am Thuc Duong Pho Food Truck","t":"spot","i":1,"c":[-117.968352,33.759859]},{"id":"16b7b4ead0e140daab17d7a12d7f4416.16","n":"Atlantis Play Center Splashpad","t":"spot","i":1,"c":[-117.967691,33.764242]},{"id":"21c6375baae135dcbda582b5ed0a370a.16","n":"Bienvenidos a mi Estadio","t":"spot","i":1,"c":[-117.966305,33.764955]},{"id":"07084b6342964de8ad3b06774950bc91.16","n":"Blue Dolphin","t":"spot","i":1,"c":[-117.966725,33.764544]},{"id":"15005ffc87a53f59977354b388edbee6.16","n":"Garden Grove Campsite","t":"spot","i":0,"c":[-117.966365,33.759949],"camp":1},{"id":"babd5dc771ad3db89e1d31e7d5f8dd6e.16","n":"Garden Grove Campsite","t":"spot","i":0,"c":[-117.967755,33.760127],"camp":1},{"id":"bf2f8b9c05d53e838ab77987be79fd7f.16","n":"Garden Grove Campsite","t":"spot","i":0,"c":[-117.967218,33.760792],"camp":1},{"id":"3e599ce6d23536e2addcce24d0bcfdd6.16","n":"Garden Grove Campsite","t":"spot","i":0,"c":[-117.967841,33.762161],"camp":1},{"id":"8bf9cbfe66723064a080bf2e6d08c071.16","n":"Garden Grove Campsite","t":"spot","i":0,"c":[-117.967395,33.763245],"camp":1},{"id":"e92fa010bf3934e0b60c0b3c160208ce.16","n":"Garden Grove Campsite","t":"spot","i":0,"c":[-117.968431,33.765434],"camp":1},{"id":"24531eef243c3062a761b4dbe4d2a18d.16","n":"Garden Grove Campsite","t":"spot","i":0,"c":[-117.966306,33.765475],"camp":1},{"id":"b7ebf41fc3cd47ca857536b9d53e7f06.23","n":"Garden Grove Park","t":"spot","i":1,"c":[-117.966635,33.762243]},{"id":"571999a9670b376bac7e6dee53cfd4e5.16","n":"Garden Grove park fitness zone","t":"spot","i":1,"c":[-117.966949,33.763626]},{"id":"dc5fa719e9b24fc9bf63c2043ae56312.16","n":"Garden Grove Park Workout Stations","t":"spot","i":0,"c":[-117.967172,33.764044]},{"id":"68dbd7ccb468442cb49c98fed552e04f.16","n":"King Neptune's Dedication to Atlantis Park","t":"spot","i":1,"c":[-117.967953,33.764949]},{"id":"32e383f43a4a41459b5d8ce19de8ff02.23","n":"LE \u0026 COMPANY CONSTRUCTION","t":"spot","i":0,"c":[-117.965538,33.759174]},{"id":"be258387249a4ddc87915209cf4b6178.23","n":"Top Barber","t":"spot","i":0,"c":[-117.966245,33.759251]}],"routes":[{"id":"56f7d24007b942209ddc3bb7af8365bf.20","n":"13gassly walk for parents","m":532,"c":[[-117.968239,33.761681],[-117.968109,33.761749],[-117.967514,33.761792],[-117.96708,33.761757],[-117.966782,33.761779],[-117.966479,33.761747],[-117.965998,33.761756],[-117.965913,33.761786],[-117.965867,33.761955],[-117.966023,33.762331],[-117.966257,33.762497],[-117.96659,33.762507],[-117.967044,33.762367],[-117.967483,33.762329],[-117.967409,33.762352],[-117.967245,33.76232],[-117.967024,33.762318],[-117.967116,33.762355],[-117.967369,33.762311],[-117.967417,33.762049]]},{"id":"679ce2d7c9fc4f139a8c90aee2451755.20","n":"Barking Lot to Gazebo","m":521,"c":[[-117.966133,33.764805],[-117.966232,33.764858],[-117.96657,33.764655],[-117.966721,33.764631],[-117.966826,33.764444],[-117.967045,33.764252],[-117.967264,33.764115],[-117.967719,33.764022],[-117.967845,33.764033],[-117.968013,33.764211],[-117.968111,33.764267],[-117.968105,33.763447],[-117.968071,33.762984],[-117.96798,33.762667],[-117.967919,33.762384],[-117.967844,33.762345],[-117.967238,33.762636],[-117.967181,33.762645]]},{"id":"beb3bdb3c08248e992f83262355d6e72.20","n":"Campsite Loop","m":619,"c":[[-117.966934,33.76281],[-117.96682,33.762863],[-117.967011,33.762837],[-117.96766,33.762564],[-117.967548,33.762561],[-117.966897,33.762831],[-117.966752,33.762876],[-117.966412,33.762915],[-117.96638,33.762959],[-117.966824,33.762889],[-117.967225,33.762739],[-117.96726,33.762655],[-117.96717,33.762482],[-117.967082,33.762463],[-117.966906,33.762741],[-117.966816,33.762818],[-117.966383,33.762942],[-117.966669,33.762982],[-117.966808,33.762977],[-117.96725,33.762806],[-117.967628,33.762592],[-117.967445,33.762605],[-117.96707,33.762751]]},{"id":"6472a3dd799342a28b9e31f84e6fc0ab.20","n":"Easy route for a nice scenery","m":756,"c":[[-117.966789,33.762001],[-117.966537,33.762112],[-117.966323,33.76229],[-117.966073,33.762367],[-117.96609,33.763205],[-117.96608,33.763722],[-117.966135,33.764555],[-117.966148,33.765054],[-117.966199,33.765172],[-117.966359,33.764957],[-117.966591,33.764748],[-117.966728,33.764714],[-117.966858,33.764446],[-117.966893,33.764332],[-117.967183,33.76417],[-117.967211,33.764066],[-117.967148,33.763863],[-117.967603,33.763776],[-117.967831,33.763765],[-117.967819,33.764038],[-117.968156,33.764381],[-117.968172,33.76448],[-117.968107,33.764693]]},{"id":"6c1607cd89154ecfb36bef923217c6a6.20","n":"eevee","m":667,"c":[[-117.965759,33.759689],[-117.965775,33.760101],[-117.965771,33.761316],[-117.965992,33.761558],[-117.966312,33.761534],[-117.966722,33.761522],[-117.967209,33.761486],[-117.967894,33.761422],[-117.968369,33.761499],[-117.968474,33.761933],[-117.968482,33.762167],[-117.968425,33.76248],[-117.968261,33.762619],[-117.968169,33.762735],[-117.968196,33.763498]]},{"id":"b1ea0cf2cf3b4af9805105262f749b76.20","n":"Gazebo Loop","m":500,"c":[[-117.966805,33.762375],[-117.966873,33.762287],[-117.967018,33.762238],[-117.967154,33.762246],[-117.967201,33.762343],[-117.967123,33.762437],[-117.966997,33.762431],[-117.966846,33.762323],[-117.966939,33.762272],[-117.967068,33.762262],[-117.967142,33.762327],[-117.967069,33.762408],[-117.966943,33.762351],[-117.966971,33.762285],[-117.967069,33.762257],[-117.967152,33.762292],[-117.967148,33.762384],[-117.967058,33.762431],[-117.966843,33.762303],[-117.967044,33.762234],[-117.967127,33.762262],[-117.967153,33.76235],[-117.967046,33.762418],[-117.966958,33.762364],[-117.967043,33.762247],[-117.967128,33.762262],[-117.967158,33.762352],[-117.967077,33.762437],[-117.966972,33.762426],[-117.966911,33.76235],[-117.967104,33.762236],[-117.967186,33.762332],[-117.967098,33.762435],[-117.966994,33.762462],[-117.966886,33.762432],[-117.966863,33.76235],[-117.966948,33.762255],[-117.967083,33.762222],[-117.967206,33.76227],[-117.967217,33.762367],[-117.96713,33.762454],[-117.966995,33.762487]]},{"id":"5180e635d88247ae8f30056e5474b84f.20","n":"Gazebo to Dog Park South Route","m":533,"c":[[-117.967125,33.762688],[-117.967133,33.762753],[-117.966656,33.762889],[-117.966129,33.762913],[-117.965943,33.762995],[-117.965889,33.763604],[-117.965897,33.763717],[-117.966008,33.763959],[-117.966049,33.764361],[-117.966062,33.764729],[-117.966041,33.765096],[-117.966037,33.765548],[-117.966,33.765256],[-117.966004,33.764499],[-117.966011,33.764425]]},{"id":"5db6f86d216f4cafb95bd9e8f7208bc8.20","n":"GG park loop","m":990,"c":[[-117.967659,33.7617],[-117.966759,33.761692],[-117.966417,33.761717],[-117.966041,33.761695],[-117.965874,33.761745],[-117.965854,33.761822],[-117.966051,33.762344],[-117.966093,33.762543],[-117.966202,33.762752],[-117.966191,33.763372],[-117.966193,33.76396],[-117.966186,33.764284],[-117.966355,33.764525],[-117.966467,33.764554],[-117.966729,33.764453],[-117.966865,33.764444],[-117.967244,33.764137],[-117.96774,33.764046],[-117.96799,33.764042],[-117.968101,33.764013],[-117.968162,33.763848],[-117.968091,33.763269],[-117.968068,33.762794],[-117.967991,33.762486],[-117.968209,33.761821],[-117.968216,33.761648],[-117.968063,33.761593],[-117.967602,33.761611]]},{"id":"2855fc88d2b64894835193e3217f0330.20","n":"Gibbys Route","m":501,"c":[[-117.968262,33.761208],[-117.967896,33.761349],[-117.967262,33.761356],[-117.966846,33.761386],[-117.965939,33.761357],[-117.965774,33.761409],[-117.965756,33.761533],[-117.967018,33.761522],[-117.967555,33.761546],[-117.968186,33.761516],[-117.968411,33.761346]]},{"id":"4c5242eceefb405ab2c4b4f564b83a38.20","n":"Go fest","m":604,"c":[[-117.96811,33.764795],[-117.96806,33.764585],[-117.968084,33.764299],[-117.967896,33.76408],[-117.967743,33.764015],[-117.967378,33.763972],[-117.967257,33.763581],[-117.967061,33.763263],[-117.967105,33.763017],[-117.967189,33.762899],[-117.967419,33.762736],[-117.967414,33.762661],[-117.967173,33.762372],[-117.967129,33.762253],[-117.967138,33.762106],[-117.966937,33.762104],[-117.966679,33.762033],[-117.966558,33.76195],[-117.966803,33.761723],[-117.966925,33.761656],[-117.967079,33.761638],[-117.967315,33.761781],[-117.96758,33.761748],[-117.967692,33.761694],[-117.967613,33.761943],[-117.967526,33.762011],[-117.967394,33.762029]]},{"id":"1cd32ac240d44a078f99321fa6b3db60.20","n":"Jrrymndz","m":573,"c":[[-117.967308,33.762699],[-117.967552,33.762604],[-117.967906,33.762536],[-117.968122,33.762526],[-117.968192,33.762627],[-117.968084,33.763502],[-117.968094,33.764283],[-117.968082,33.764719],[-117.968152,33.765126],[-117.968232,33.765247],[-117.968389,33.765289],[-117.968138,33.765045],[-117.968058,33.764631],[-117.96803,33.764321],[-117.967814,33.764102],[-117.967685,33.764014],[-117.967586,33.764019]]},{"id":"145068abf1b1433fbe945851905a338a.20","n":"Lili 0216","m":568,"c":[[-117.967583,33.762592],[-117.9673,33.762699],[-117.966959,33.762869],[-117.966523,33.76296],[-117.966109,33.762971],[-117.966035,33.76306],[-117.966057,33.763216],[-117.966121,33.763268],[-117.966815,33.763279],[-117.966872,33.763504],[-117.967131,33.763769],[-117.967224,33.764151],[-117.96712,33.764316],[-117.966776,33.764527],[-117.966614,33.764713],[-117.966395,33.764755],[-117.966094,33.764906],[-117.966049,33.765044],[-117.966097,33.765222],[-117.966052,33.765278],[-117.966117,33.76541],[-117.965962,33.765471]]},{"id":"1dc04984ded549c792ac7e1e84423f5c.20","n":"Nice and easy pt3","m":571,"c":[[-117.966599,33.761585],[-117.967842,33.76157],[-117.968208,33.76157],[-117.968495,33.761768],[-117.968524,33.762181],[-117.96841,33.762652],[-117.968386,33.76313],[-117.968372,33.763642],[-117.968345,33.764134],[-117.968328,33.764613],[-117.968251,33.765062],[-117.968302,33.764887]]},{"id":"57e8363f8bbb4edf85fb5828ac31e9bc.20","n":"Park Loop","m":567,"c":[[-117.967346,33.762901],[-117.96727,33.763271],[-117.967169,33.763672],[-117.967135,33.76394],[-117.967211,33.764172],[-117.967333,33.764217],[-117.967733,33.7641],[-117.968039,33.764239],[-117.968152,33.764373],[-117.968174,33.764623],[-117.96806,33.764912],[-117.968066,33.76439],[-117.967854,33.764102],[-117.967885,33.763852],[-117.967847,33.763553],[-117.967756,33.763305],[-117.967744,33.763192],[-117.967811,33.763097],[-117.96779,33.763],[-117.967515,33.762742]]},{"id":"a2fa7d3f545a4f6cadb3643098a6a425.20","n":"Pokeball restock 5*","m":653,"c":[[-117.966324,33.764458],[-117.966278,33.764332],[-117.966156,33.764248],[-117.966105,33.763808],[-117.966099,33.763093],[-117.966157,33.76241],[-117.966262,33.762027],[-117.966326,33.761915],[-117.966667,33.761748],[-117.966811,33.761699],[-117.967122,33.761741],[-117.967241,33.761821],[-117.967303,33.761944],[-117.967317,33.762521],[-117.967424,33.763197],[-117.967423,33.763734],[-117.967373,33.763993],[-117.967259,33.764193]]},{"id":"b0bf1369c23c4ee88e3cbe1758621dd0.20","n":"pokemon go plus plus","m":704,"c":[[-117.966797,33.762028],[-117.966957,33.762722],[-117.966834,33.762985],[-117.966611,33.76317],[-117.966248,33.763384],[-117.96613,33.763551],[-117.966057,33.764108],[-117.966077,33.764589],[-117.966063,33.764714],[-117.966115,33.764945],[-117.966231,33.764998],[-117.96644,33.764813],[-117.966682,33.764702],[-117.966793,33.764502],[-117.967197,33.764159],[-117.967215,33.764065],[-117.967137,33.763878],[-117.967286,33.763748],[-117.967573,33.763679],[-117.967727,33.763865],[-117.967748,33.763997],[-117.967899,33.764226],[-117.968075,33.764433],[-117.968101,33.764668]]},{"id":"f8b6d0fd050243058598a4c31abc082b.20","n":"Quick walk","m":611,"c":[[-117.966118,33.763527],[-117.966118,33.763191],[-117.966159,33.762798],[-117.966151,33.76265],[-117.965983,33.762366],[-117.965879,33.762031],[-117.965883,33.761039],[-117.965931,33.760667],[-117.965891,33.760519],[-117.965911,33.760076],[-117.965871,33.759775],[-117.965998,33.75961],[-117.966138,33.759561],[-117.966293,33.759549],[-117.96658,33.759605],[-117.967649,33.759636],[-117.967788,33.759629]]},{"id":"bc6220efdf8f414d893337fb6ed6d793.20","n":"Raid Hour Route","m":507,"c":[[-117.968102,33.762478],[-117.96801,33.762478],[-117.967778,33.762365],[-117.96719,33.762284],[-117.966798,33.762164],[-117.966501,33.762226],[-117.966227,33.762327],[-117.966094,33.762398],[-117.966068,33.763046],[-117.966091,33.763555],[-117.966144,33.763801],[-117.96625,33.764038],[-117.966185,33.764233],[-117.966331,33.764388],[-117.966214,33.76455],[-117.966192,33.764665],[-117.966286,33.764846],[-117.966149,33.765043]]},{"id":"bd07e8f17ec74971bde69c7817c69e08.20","n":"raid route","m":511,"c":[[-117.965889,33.761566],[-117.965897,33.761059],[-117.96588,33.760627],[-117.965948,33.759999],[-117.965937,33.759768],[-117.966024,33.759645],[-117.966778,33.759612],[-117.96738,33.759668],[-117.967826,33.75968],[-117.968352,33.759767],[-117.968426,33.760055],[-117.968409,33.760281],[-117.968324,33.760457]]},{"id":"7d06ae084f234b9f9a19a7ee5b6da85f.20","n":"Rec Center to Gazebo","m":565,"c":[[-117.96637,33.764759],[-117.966583,33.764652],[-117.966698,33.764633],[-117.966817,33.764437],[-117.967208,33.764125],[-117.967692,33.764022],[-117.967794,33.763975],[-117.968129,33.763427],[-117.968173,33.763313],[-117.96811,33.763033],[-117.968098,33.762703],[-117.968003,33.762517],[-117.967981,33.762168],[-117.968007,33.761857],[-117.967943,33.761692],[-117.96766,33.761609],[-117.967512,33.761603],[-117.967319,33.76175],[-117.967193,33.761783],[-117.967095,33.761858],[-117.967049,33.762075],[-117.967074,33.762262]]},{"id":"e051c204a15843f9baa4e8f0eb061bc9.20","n":"Route","m":857,"c":[[-117.968044,33.761572],[-117.968258,33.76157],[-117.968269,33.761823],[-117.968318,33.7623],[-117.968294,33.762418],[-117.967985,33.762653],[-117.968042,33.762887],[-117.968068,33.764077],[-117.96806,33.764235],[-117.967973,33.764368],[-117.9677,33.764201],[-117.967575,33.764215],[-117.967201,33.764126],[-117.967093,33.764049],[-117.967025,33.76394],[-117.966996,33.763725],[-117.966773,33.763462],[-117.96666,33.763384],[-117.966601,33.762933],[-117.966651,33.762844],[-117.966906,33.762787],[-117.966989,33.762725],[-117.966913,33.762539],[-117.966577,33.762106],[-117.966473,33.761919],[-117.966458,33.761685],[-117.966548,33.761612],[-117.966684,33.761605],[-117.967302,33.761661],[-117.967588,33.761664]]},{"id":"7999d88135364cc0a5224f930ae10549.20","n":"Skibidi T","m":508,"c":[[-117.968056,33.762531],[-117.967697,33.76255],[-117.967426,33.76261],[-117.966917,33.762845],[-117.966548,33.762947],[-117.96616,33.762951],[-117.965927,33.76288],[-117.965879,33.762773],[-117.965816,33.762203],[-117.965863,33.761533],[-117.965885,33.760428],[-117.965988,33.760201]]},{"id":"09f11d21aa034884aebc1f48c23f5703.20","n":"The Spiral We Walk","m":591,"c":[[-117.967066,33.763638],[-117.966893,33.763569],[-117.966851,33.763725],[-117.966953,33.763751],[-117.967057,33.763689],[-117.967027,33.763601],[-117.966946,33.763552],[-117.966872,33.76368],[-117.966948,33.763712],[-117.967039,33.763667],[-117.966957,33.763557],[-117.966877,33.763616],[-117.966888,33.763684],[-117.966966,33.763711],[-117.967054,33.76366],[-117.966941,33.76356],[-117.966877,33.763629],[-117.966913,33.763694],[-117.967001,33.763702],[-117.967058,33.763634],[-117.966939,33.763518],[-117.966858,33.763656],[-117.966936,33.763736],[-117.967046,33.763732],[-117.967088,33.763656],[-117.967041,33.76357],[-117.966941,33.763537],[-117.966841,33.763584],[-117.966838,33.763669],[-117.966921,33.763745],[-117.967054,33.763733],[-117.967093,33.763651],[-117.967062,33.763534],[-117.966973,33.7635],[-117.966859,33.763541],[-117.966812,33.763633],[-117.96684,33.763738],[-117.966949,33.763762],[-117.967082,33.763739],[-117.967142,33.763638],[-117.967123,33.763523],[-117.967034,33.763449],[-117.966899,33.763464],[-117.966804,33.763539],[-117.966764,33.763646],[-117.96681,33.763754],[-117.96693,33.763792],[-117.967073,33.763765],[-117.967166,33.763676],[-117.967171,33.763556],[-117.966981,33.763415]]},{"id":"7fad854675934d558149152ff3a0e59c.20","n":"turn around","m":572,"c":[[-117.966736,33.763584],[-117.966454,33.763855],[-117.966184,33.764059],[-117.966111,33.76418],[-117.96611,33.764524],[-117.966094,33.764636],[-117.966169,33.764731],[-117.966445,33.764738],[-117.966648,33.764684],[-117.966716,33.764517],[-117.967226,33.764127],[-117.967525,33.764059],[-117.96767,33.764004],[-117.967794,33.764021],[-117.968023,33.764233],[-117.968115,33.764219],[-117.968095,33.763603],[-117.968012,33.763469],[-117.967904,33.763361],[-117.967484,33.763204],[-117.966931,33.763323]]},{"id":"d4adc3d8aace49b8a5a55ff7180a083d.20","n":"Walk","m":501,"c":[[-117.968071,33.7644],[-117.967834,33.764137],[-117.967712,33.764069],[-117.967525,33.764036],[-117.967177,33.764097],[-117.967042,33.764143],[-117.966762,33.76435],[-117.966498,33.764378],[-117.966343,33.764462],[-117.966221,33.764416],[-117.966221,33.7643],[-117.96615,33.764241],[-117.966115,33.763908],[-117.96612,33.763709],[-117.966079,33.763475],[-117.96613,33.763143],[-117.966077,33.763038],[-117.966167,33.762593],[-117.966162,33.762445],[-117.966214,33.762331],[-117.966144,33.762032],[-117.966157,33.761894],[-117.966127,33.76179]]},{"id":"f2effed5d4184c2a993d05a4b25255cc.20","n":"Youngboss696","m":577,"c":[[-117.968201,33.761284],[-117.968262,33.761486],[-117.968192,33.761957],[-117.968189,33.762424],[-117.968133,33.762717],[-117.968057,33.762944],[-117.968065,33.763389],[-117.968098,33.763689],[-117.968107,33.764567],[-117.968072,33.764789],[-117.968049,33.76445],[-117.967809,33.764203],[-117.96761,33.764088],[-117.967258,33.764107],[-117.967147,33.764144],[-117.967003,33.764307],[-117.966813,33.764451]]}]}</script>
+<script type="application/json" id="evdata">{"generatedAt":"2026-12-19T03:35:17.455Z","source":"ScrapedDuck / Leek Duck, plus data/event-schedules.json","event":{"id":"clone-special-raid-day-2026","name":"Clone Special Raid Day","type":"raid-day","heading":"Raid Day","link":"https://leekduck.com/events/clone-special-raid-day-2026/","start":"2026-12-19T00:00","end":"2026-12-19T23:59","windows":[{"targets":"gyms","start":"2026-12-19T06:00","end":"2026-12-19T14:00","eggs":true,"raids":[{"tier":1,"bosses":["Clone Pikachu"]},{"tier":3,"bosses":["Clone Venusaur","Clone Charizard","Clone Blastoise"]}]},{"targets":"gyms","start":"2026-12-19T14:00","end":"2026-12-19T17:00","eggs":true,"raids":[{"tier":5,"bosses":["Armored Mewtwo"]}]},{"targets":"gyms","start":"2026-12-19T17:00","end":"2026-12-19T21:00","eggs":true,"raids":[{"tier":1,"bosses":["Clone Pikachu"]},{"tier":3,"bosses":["Clone Venusaur","Clone Charizard","Clone Blastoise"]}]}],"bonuses":["Up to 6 free Raid Passes from Gym Photo Discs","Remote Raid Pass limit raised to 20 (Fri 2 AM to Sun 1:59 AM)","Optional $4.99 ticket: up to 14 passes, 2× raid Stardust, 50% more raid XP, better Rare Candy XL odds","Armored Mewtwo knows Psystrike","No shiny Clone Pokémon or shiny Armored Mewtwo"],"detailed":true}}</script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* ---- Config ---- */
+const APP_VERSION='0.4.0';
+/* Weekly refreshed by .github/workflows/poi-refresh.yml in ggpogo-website. The embedded copy is the fallback. */
+const DATA_URL='https://raw.githubusercontent.com/ggpogo/ggpogo-website/main/data/park-pois.json';
+/* Daily refreshed by .github/workflows/event-refresh.yml: the next raid or Max Battle event. */
+const EV_URL='https://raw.githubusercontent.com/ggpogo/ggpogo-website/main/data/next-event.json';
+const BASEMAP='https://tiles.openfreemap.org/styles/liberty';
+const EMBED=JSON.parse(document.getElementById('data').textContent);
+const EMBED_EV=JSON.parse(document.getElementById('evdata').textContent);
+function getJSON(url,fallback,ok){
+return new Promise(res=>{
+const t=setTimeout(()=>res(fallback),4000);
+fetch(url,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{clearTimeout(t);res(j?(ok(j)?j:fallback):fallback)}).catch(()=>{clearTimeout(t);res(fallback)});
+});
+}
+function loadData(){
+return Promise.all([getJSON(DATA_URL,EMBED,j=>j.pois?j.pois.length>0:false),getJSON(EV_URL,EMBED_EV,j=>'event' in j)]);
+}
+const fmtDate=s=>{try{return new Date(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Los_Angeles'})}catch(e){return 'the last export'}};
+loadData().then(([D,EVF])=>start(D,EVF));
+function start(D,EVF){
+const SNAPSHOT=D.powerSpotsAsOf?fmtDate(D.powerSpotsAsOf):'the last export';
+$('asof').textContent='Snapshot '+(D.poisAsOf?fmtDate(D.poisAsOf):SNAPSHOT)+'.';
+const TYPES={gym:{label:'Gyms',one:'Gym'},stop:{label:'PokéStops',one:'PokéStop'},spot:{label:'Power Spots',one:'Power Spot'}};
+const SVG={
+gym:'<svg class="ico" viewBox="0 0 32 32"><path d="M16 2 28 7v9c0 7-5.2 11.6-12 14C9.2 27.6 4 23 4 16V7z" fill="#F08838" stroke="#fff" stroke-width="2.5"/><path d="M10 15h12M16 10v11" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+stop:'<svg class="ico" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#1FA5DC" stroke="#fff" stroke-width="2.5"/><circle cx="16" cy="16" r="4.5" fill="#fff"/></svg>',
+spot:'<svg class="ico" viewBox="0 0 32 32"><path d="M16 3 29 16 16 29 3 16z" fill="#D9468F" stroke="#fff" stroke-width="2.5"/><path d="M16 10v12M10 16h12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>',
+spotOff:'<svg class="ico" viewBox="0 0 32 32"><path d="M16 4 28 16 16 28 4 16z" fill="#FFFCF2" stroke="#9a7a8c" stroke-width="2.5" stroke-dasharray="3 2.5"/></svg>'};
+const show={gym:true,stop:true,spot:true};
+const cnt={gym:0,stop:0,spot:0};
+D.pois.forEach(p=>{cnt[p.t]++;p.camp=p.n.indexOf('Garden Grove Campsite')===0});
+const spotState=p=>p.camp?'camp':(p.i?'off':'on');
+
+/* chips */
+$('chips').innerHTML=Object.keys(TYPES).map(k=>'<button class="chip" data-k="'+k+'" aria-pressed="true">'+SVG[k]+TYPES[k].label+' <b>'+cnt[k]+'</b></button>').join('');
+
+/* key */
+const sc={camp:0,on:0,off:0};D.pois.filter(p=>p.t==='spot').forEach(p=>sc[spotState(p)]++);
+$('key').innerHTML='<span><i class="camp spot" style="display:flex">'+SVG.spot+'</i>Campsite ('+sc.camp+')</span><span>'+SVG.spot+'Active ('+sc.on+')</span><span>'+SVG.spotOff+'Inactive ('+sc.off+')</span><small>Gold outline marks the permanent campsite Power Spots. Rotating Power Spot status last updated '+SNAPSHOT+'.</small>';
+/* hud */
+function hud(big,sub,pill,calm){$('hTime').textContent=big;$('hSub').textContent=sub;$('hPill').textContent=pill;$('hud').classList.toggle('calm',calm)}
+const restHud=()=>hud(D.pois.length+' POIs','PokéStops, Gyms and Power Spots',cnt.gym+' gyms · '+cnt.stop+' stops · '+cnt.spot+' Power Spots',true);
+restHud();
+
+/* routes list */
+const km=m=>m>=1000?(m/1000).toFixed(1)+' km':m+' m';
+const mi=m=>(m/1609.34).toFixed(2)+' mi';
+let sel=-1,allOn=false;
+$('rCount').textContent='('+D.routes.length+')';
+function drawList(){
+const q=$('rq').value.trim().toLowerCase();
+$('rlist').innerHTML=D.routes.map((r,i)=>({r,i})).filter(o=>!q||o.r.n.toLowerCase().includes(q)).map(o=>'<button class="r" data-i="'+o.i+'" aria-pressed="'+(o.i===sel)+'"><span></span><span>'+km(o.r.m)+'</span></button>').join('');
+$('rlist').querySelectorAll('.r').forEach(b=>{b.firstChild.textContent=D.routes[+b.dataset.i].n});
+}
+drawList();
+
+/* event steps */
+/* event steps (built from next-event.json) */
+const EV=EVF?EVF.event:null;
+const mins=s=>Date.parse(s+':00Z')/60000;
+const fmtT=m=>{const d=new Date(m*60000);let h=d.getUTCHours();const mm=String(d.getUTCMinutes()).padStart(2,'0');const ap=h<12?'AM':'PM';h=h%12||12;return h+':'+mm+' '+ap};
+const fmtDay=s=>{const d=new Date(s.slice(0,10)+'T12:00:00Z');return d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'})};
+const TL={1:'1★',3:'3★',5:'5★',mega:'Mega',shadow:'Shadow',max:'Max'};
+const tierTxt=w=>w.raids.map(r=>(TL[r.tier]||r.tier||'')+(r.bosses.length?' '+r.bosses.join(', '):'')).join(' · ')||(EV?EV.name:'');
+const shortBoss=n=>n.replace(/^Clone /,'');
+let STEPS=[];
+if(EV){
+const W=EV.windows.map((w,k)=>({...w,k,S:mins(w.start),E:mins(w.end)}));
+W.forEach(w=>{w.open=w.eggs?w.S-60:w.S;w.close=w.eggs?w.E+45:w.E});
+const pts=[];
+W.forEach(w=>{
+if(w.eggs)pts.push({m:w.open,w,kind:'eggs'});
+pts.push({m:w.S,w,kind:'live'});
+if(w.eggs)pts.push({m:w.E,w,kind:'last'});
+pts.push({m:w.close,w,kind:'end'});
+});
+const rank={live:0,eggs:1,last:2,end:3};
+const by={};pts.forEach(p=>{(by[p.m]=by[p.m]||[]).push(p)});
+const lastClose=Math.max(...W.map(w=>w.close));
+STEPS=Object.keys(by).map(Number).sort((a,b)=>a-b).map(m=>{
+const ps=by[m].sort((a,b)=>rank[a.kind]-rank[b.kind]);
+const lines=ps.map(p=>{const n=p.w.raids.flatMap(r=>r.bosses).map(shortBoss).join(', ')||EV.name;
+if(p.kind==='eggs')return 'Eggs start appearing: '+n;
+if(p.kind==='live')return (EV.windows.length>1?'Raids: ':'')+tierTxt(p.w);
+if(p.kind==='last')return 'Last eggs hatch: '+n;
+return 'Last raids end: '+n});
+const top=ps[0];
+let title=top.kind==='live'?(W.some(w=>w.k<top.w.k?w.raids.flatMap(r=>r.bosses).join()===top.w.raids.flatMap(r=>r.bosses).join():false)?'Raids return':(top.w.k===0?'Raids begin':'Boss change')):top.kind==='eggs'?'Eggs appear':top.kind==='last'?'Last eggs hatch':(m>=lastClose?'Raids wrap up':'Raids wind down');
+if(EV.type==='raid-hour'){title=top.kind==='live'?'Raid Hour begins':'Raid Hour ends'}
+if(EV.type.indexOf('max')===0){title=top.kind==='live'?'Max Battles begin':'Max Battles end'}
+const act=W.filter(w=>w.open<=m?m<w.close:false).sort((a,b)=>b.S-a.S);
+let state=null;
+if(act.length){const w=top.kind==='eggs'?top.w:(act.find(x=>x.S<=m)||act[0]);state={w,phase:m<w.S?'egg':'raid'}}
+return {m,t:fmtT(m),title,detail:lines.join(' · '),state};
+});
+}
+$('evName').innerHTML='<span></span><small></small>';
+if(EV){
+$('evName').firstChild.textContent=EV.name;
+$('evName').lastChild.textContent=fmtDay(EV.start);
+const a=document.createElement('a');a.href=EV.link;a.target='_blank';a.rel='noopener';a.textContent='Details on Leek Duck';$('evName').append(a);
+}else{
+$('evName').firstChild.textContent='No raid events coming up';
+$('evName').lastChild.textContent='Nothing raid or Max Battle related in the next three weeks.';
+}
+$('evBon').innerHTML='';(EV?EV.bonuses:[]).forEach(b=>{const li=document.createElement('li');li.textContent=b;$('evBon').append(li)});
+const notes=[];
+if(EV){if(EV.windows.some(w=>w.eggs))notes.push('Egg and end times are estimates: eggs usually appear about an hour before they hatch, and raids last 45 minutes after hatching. Which gym gets which boss is random in game; the map just spreads them out.');
+if(!EV.detailed)notes.push('Boss times for this event come from the event listing only.');}
+$('evNote').textContent=notes.join(' ');
+$('steps').innerHTML=STEPS.map((s,i)=>'<button class="st" data-i="'+i+'"><time></time><span><b></b></span></button>').join('');
+$('steps').querySelectorAll('.st').forEach((b,i)=>{const s=STEPS[i];b.querySelector('time').textContent=s.t;b.querySelector('b').textContent=s.title;b.querySelector('span').append(s.detail)});
+const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="#fff"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#fff"/></svg>';
+$('play').innerHTML=PLAY;if(!STEPS.length)$('play').disabled=true;
+
+/* map */
+const bounds=D.pois.map(p=>p.c).reduce((b,c)=>[[Math.min(b[0][0],c[0]),Math.min(b[0][1],c[1])],[Math.max(b[1][0],c[0]),Math.max(b[1][1],c[1])]],[[180,90],[-180,-90]]);
+const center=[(bounds[0][0]+bounds[1][0])/2,(bounds[0][1]+bounds[1][1])/2];
+const BLANK={version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#ebe6d3'}}]};
+let map,markers=[];
+
+function probe(){
+return new Promise(res=>{
+const t=setTimeout(()=>res(null),3000);
+fetch(BASEMAP).then(r=>r.ok?r.json():null).then(j=>{clearTimeout(t);res(j)}).catch(()=>{clearTimeout(t);res(null)});
+});
+}
+
+function gmaps(c){const u=new URL('https://www.google.com/maps/search/');u.searchParams.set('api','1');u.searchParams.set('query',c[1]+','+c[0]);return u.toString()}
+
+function addLayers(hasBase){
+map.addSource('routes',{type:'geojson',data:{type:'FeatureCollection',features:D.routes.map((r,i)=>({type:'Feature',id:i,properties:{i},geometry:{type:'LineString',coordinates:r.c}}))}});
+map.addLayer({id:'routes-all',type:'line',source:'routes',layout:{'line-cap':'round','line-join':'round','visibility':'none'},paint:{'line-color':'#0E5C9E','line-width':2.5,'line-opacity':0.35}});
+map.addLayer({id:'route-case',type:'line',source:'routes',filter:['==',['get','i'],-1],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':10}});
+map.addLayer({id:'route-sel',type:'line',source:'routes',filter:['==',['get','i'],-1],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1FA5DC','line-width':5}});
+
+D.pois.forEach((p,idx)=>{
+const el=document.createElement('div');el.className='pin';
+el.innerHTML=p.t==='spot'?(p.i?SVG.spotOff:SVG.spot):SVG[p.t];
+el.classList.add(p.t);if(p.camp)el.classList.add('camp');
+const sz=p.t==='gym'?30:(p.t==='stop'?22:24);
+el.querySelector('svg').style.width=el.querySelector('svg').style.height=sz+'px';
+const box=document.createElement('div');
+const b=document.createElement('b');b.textContent=p.n;
+const s=document.createElement('small');s.textContent=popLabel(p);
+const a=document.createElement('a');a.href=gmaps(p.c);a.target='_blank';a.rel='noopener';a.textContent='Open in Google Maps';
+box.className='pop';box.append(b,s,document.createElement('br'),a);
+const m=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(p.c).setPopup(new maplibregl.Popup({offset:18,closeButton:false}).setDOMContent(box)).addTo(map);
+markers.push({p,el,m,idx});
+});
+}
+
+function popLabel(p){
+if(p.t!=='spot')return (p.camp?'Campsite ':'')+TYPES[p.t].one;
+const st=spotState(p);
+if(st==='camp')return 'Campsite Power Spot · always active';
+return st==='on'?'Power Spot · active as of '+SNAPSHOT:'Power Spot · inactive as of '+SNAPSHOT;
+}
+function applyFilters(){markers.forEach(o=>o.el.classList.toggle('off',!show[o.p.t]))}
+
+function selectRoute(i){
+sel=sel===i?-1:i;
+const f=['==',['get','i'],sel];
+map.setFilter('route-sel',f);map.setFilter('route-case',f);
+drawList();
+if(sel<0){restHud();return}
+const r=D.routes[sel];
+const bb=r.c.reduce((b,c)=>[[Math.min(b[0][0],c[0]),Math.min(b[0][1],c[1])],[Math.max(b[1][0],c[0]),Math.max(b[1][1],c[1])]],[[180,90],[-180,-90]]);
+map.fitBounds(bb,{padding:{top:170,bottom:50,left:50,right:50},pitch:45,duration:900,maxZoom:18});
+hud(km(r.m),r.n,mi(r.m)+' walk',true);
+}
+
+/* event mode */
+let slot=-1,timer=null;
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+function setSlot(i){
+if(!STEPS.length)return;
+slot=i;const s=STEPS[i];
+hud(s.t,s.title,s.state?tierTxt(s.state.w):'See you next time',false);
+$('steps').querySelectorAll('.st').forEach((b,j)=>b.setAttribute('aria-current',j===i));
+const st=s.state;const tgt=st?(st.w.targets==='spots'?'spot':'gym'):null;
+const pool=st?st.w.raids.flatMap(r=>(r.bosses.length?r.bosses:['']).map(b=>({tier:r.tier,b}))):[];
+markers.forEach(o=>{
+const old=o.el.querySelector('.raid');if(old)old.remove();
+o.el.classList.remove('dim');
+if(!st)return;
+let host=o.p.t===tgt;
+if(host){if(tgt==='spot'){if(o.p.i)host=false}}
+if(!host){o.el.classList.add('dim');return}
+const pick=pool[(hash(o.p.n)+st.w.k)%pool.length]||{tier:'',b:''};
+const r=document.createElement('span');
+const tk=String(pick.tier);
+r.className='raid t'+tk+(st.phase==='egg'?' egg':'');
+r.textContent=st.phase==='egg'?(TL[pick.tier]||'')+' egg':((TL[pick.tier]||'')+(pick.b?' '+shortBoss(pick.b):'')).trim();
+o.el.append(r);
+});
+map.easeTo({bearing:-20+i*8,pitch:55,duration:1400});
+}
+function clearEvent(){
+stop();slot=-1;
+markers.forEach(o=>{const r=o.el.querySelector('.raid');if(r)r.remove();o.el.classList.remove('dim')});
+$('steps').querySelectorAll('.st').forEach(b=>b.setAttribute('aria-current','false'));
+}
+function stop(){clearInterval(timer);timer=null;$('play').innerHTML=PLAY;if(!STEPS.length)$('play').disabled=true;$('play').setAttribute('aria-label','Play event day')}
+function play(){
+if(timer){stop();return}
+map.easeTo({center,zoom:16.8,duration:800});
+if(!STEPS.length)return;
+setSlot(slot<0||slot>=STEPS.length-1?0:slot+1);
+$('play').innerHTML=PAUSE;$('play').setAttribute('aria-label','Pause');
+timer=setInterval(()=>{if(slot>=STEPS.length-1){stop();return}setSlot(slot+1)},3200);
+}
+
+/* tabs */
+function tab(e){
+$('tabR').setAttribute('aria-selected',!e);$('tabE').setAttribute('aria-selected',e);
+$('paneR').hidden=e;$('paneE').hidden=!e;
+if(e){if(sel>=0)selectRoute(sel);setSlot(0)}else{clearEvent();restHud()}
+}
+
+/* boot */
+probe().then(style=>{
+const hasBase=!!style;
+if(!hasBase)$('note').hidden=false;
+map=new maplibregl.Map({container:'map',style:style||BLANK,center,zoom:16.2,pitch:45,bearing:-15,maxPitch:70,attributionControl:{compact:true}});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+map.on('load',()=>{
+$('load').remove();
+addLayers(hasBase);
+map.fitBounds(bounds,{padding:{top:120,bottom:10,left:10,right:10},pitch:45,bearing:-15,duration:0});
+});
+}).catch(()=>{$('load').textContent='The map could not load.'});
+
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;show[k]=!show[k];b.setAttribute('aria-pressed',show[k]);applyFilters()});
+$('rlist').addEventListener('click',e=>{const b=e.target.closest('.r');if(b)selectRoute(+b.dataset.i)});
+$('rq').addEventListener('input',drawList);
+$('rAll').addEventListener('click',()=>{allOn=!allOn;$('rAll').setAttribute('aria-pressed',allOn);$('rAll').textContent=allOn?'Hide all':'Show all';map.setLayoutProperty('routes-all','visibility',allOn?'visible':'none')});
+$('tabR').addEventListener('click',()=>tab(false));
+$('tabE').addEventListener('click',()=>tab(true));
+$('play').addEventListener('click',play);
+$('steps').addEventListener('click',e=>{const b=e.target.closest('.st');if(b){stop();setSlot(+b.dataset.i)}});
+}
+}
+</script>
+</div>
+  </section>
+
+  <!-- ---------- ABOUT THE MAP ---------- -->
+  <section class="gg-band" style="padding-top:6px;padding-bottom:20px">
+    <div class="gg-cadence">
+      <div class="gg-papercard" style="transform:rotate(-0.6deg)">
+        <div class="gg-tape" style="width:74px;top:-13px;left:30px;transform:rotate(5deg)"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div class="gg-icon-sq" style="background:var(--gg-tint-blue)"><div class="gg-pball" style="width:20px;height:20px;color:var(--gg-blue)"></div></div>
+        </div>
+        <div class="gg-fd" style="font-size:21px;margin:0 0 5px;color:var(--gg-navy)">What&#39;s on the map</div>
+        <p style="margin:0;font-size:15px;color:var(--gg-ink-soft)">Every Gym, PokéStop and Power Spot in Garden Grove Park, plus the community routes. Campsite Power Spots are outlined in gold.</p>
+      </div>
+      <div class="gg-papercard" style="transform:rotate(.8deg)">
+        <div class="gg-tape" style="width:70px;top:-13px;left:22px;transform:rotate(-7deg)"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div class="gg-icon-sq" style="background:var(--gg-tint-orange)"><div class="gg-pball" style="width:20px;height:20px;color:var(--gg-orange)"></div></div>
+        </div>
+        <div class="gg-fd" style="font-size:21px;margin:0 0 5px;color:var(--gg-navy)">Best on the go</div>
+        <p style="margin:0;font-size:15px;color:var(--gg-ink-soft)">Works on your phone. The map sits on top and the controls sit underneath, so you can check a pin while you walk.</p>
+      </div>
+      <div class="gg-papercard" style="transform:rotate(0.7deg)">
+        <div class="gg-tape" style="width:68px;top:-13px;left:auto;right:26px;transform:rotate(-6deg)"></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <div class="gg-icon-sq" style="background:var(--gg-tint-green)"><div class="gg-pball" style="width:20px;height:20px;color:var(--gg-green)"></div></div>
+        </div>
+        <div class="gg-fd" style="font-size:21px;margin:0 0 5px;color:var(--gg-navy)">Refreshed weekly</div>
+        <p style="margin:0;font-size:15px;color:var(--gg-ink-soft)">Gyms, PokéStops and routes update every Monday, along with which Power Spots are active.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- CLOSING CTA ---------- -->
+  <section class="gg-band gg-cta" style="position:relative;overflow:hidden">
+    <div class="gg-papercard">
+      <div class="gg-tape" style="width:130px;top:-14px;left:calc(50% - 65px);transform:rotate(-2.5deg)"></div>
+      <div class="gg-eyebrow" style="color:var(--gg-green);margin-bottom:12px">Heading to an event?</div>
+      <h2>See you at the park.</h2>
+      <p>Check the calendar for upcoming Raid Hours, Community Days and raid days at Garden Grove Park.</p>
+      <div style="display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap">
+        <a class="gg-btn pri" href="/events/">See Events →</a>
+        <a class="gg-btn blue" href="https://discord.gg/xk6AgkMgtv">Join the Discord →</a>
+      </div>
+    </div>
+  </section>
+
+</div>

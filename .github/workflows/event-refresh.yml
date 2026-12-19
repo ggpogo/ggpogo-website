@@ -1,0 +1,44 @@
+name: Next event refresh
+
+# Daily: picks the next raid or Max Battle event for the park map's Event day tab
+# and writes data/next-event.json. Event list from ScrapedDuck (Leek Duck's events,
+# as JSON). Boss windows for special days come from data/event-schedules.json.
+
+on:
+  schedule:
+    - cron: "17 12 * * *"   # every day 12:17 UTC (4:17 AM PST / 5:17 AM PDT)
+  push:
+    branches: [main]
+    paths: [data/event-schedules.json]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data-commit
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Pick next event
+        run: node tools/poi-refresh/src/events.js
+      - name: Commit data
+        run: |
+          if git diff --quiet -- data/next-event.json; then
+            echo "Nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/next-event.json
+          git commit -m "Refresh next event"
+          git pull --rebase -q
+          git push
