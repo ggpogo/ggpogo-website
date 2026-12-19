@@ -65,7 +65,7 @@ export function pickNext(events, now, schedules = {}) {
       if (five.length) raids.push({ tier: 5, bosses: [...new Set(five)] });
     }
     if (isMax) raids = raids.length ? raids : [{ tier: "max", bosses: [] }];
-    windows = [{ start: local(e.start), end: local(e.end), eggs: false, raids, targets: isMax ? "spots" : "gyms" }];
+    windows = [{ start: local(e.start), end: local(e.end), format: isMax ? "block" : "waves", every: 30, length: 25, raids, targets: isMax ? "spots" : "gyms" }];
   }
   windows = windows.map((w) => ({ targets: isMax ? "spots" : "gyms", ...w, start: local(w.start), end: local(w.end) }));
 
@@ -79,6 +79,7 @@ export function pickNext(events, now, schedules = {}) {
     end: local(e.end),
     windows,
     bonuses,
+    note: sched ? sched.note || "" : "",
     detailed: !!sched,
   };
 }

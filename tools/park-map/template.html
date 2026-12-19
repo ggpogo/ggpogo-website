@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&amp;family=Caveat:wght@700&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
-/* GGPoGo Park Map v0.4.0 */
+/* GGPoGo Park Map v0.4.1 */
 :root{color-scheme:light dark;--paper:light-dark(#FFFCF2,#0f2440);--card:light-dark(#fff,#15304f);--edge:light-dark(#E8DEC0,#26476e);--ink:light-dark(#0D2D52,#eef4fb);--soft:light-dark(#3D5B82,#a9bdd4);--mute:light-dark(#7A8FA8,#7f97b3);--blue:#1FA5DC;--deep:#0E5C9E;--navy:#0D2D52;--orange:#F08838;--odeep:#C45A1F;--gold:#F5C842;--green:#7DC25C;--pink:#D9468F}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -161,7 +161,7 @@ input[type=search]{width:100%;font:inherit;font-size:16px;padding:8px 12px;min-h
 {
 const $=id=>document.getElementById(id);
 /* ---- Config ---- */
-const APP_VERSION='0.4.0';
+const APP_VERSION='0.4.1';
 /* Weekly refreshed by .github/workflows/poi-refresh.yml in ggpogo-website. The embedded copy is the fallback. */
 const DATA_URL='https://raw.githubusercontent.com/ggpogo/ggpogo-website/main/data/park-pois.json';
 /* Daily refreshed by .github/workflows/event-refresh.yml: the next raid or Max Battle event. */
@@ -229,27 +229,32 @@ const shortBoss=n=>n.replace(/^Clone /,'');
 let STEPS=[];
 if(EV){
 const W=EV.windows.map((w,k)=>({...w,k,S:mins(w.start),E:mins(w.end)}));
-W.forEach(w=>{w.open=w.eggs?w.S-60:w.S;w.close=w.eggs?w.E+45:w.E});
+W.forEach(w=>{w.fmt=w.format||(w.eggs?'eggs':'block');w.every=w.every||30;w.len=w.length||25;
+if(w.fmt==='eggs'){w.open=w.S-60;w.close=w.E+45}
+else if(w.fmt==='waves'){w.open=w.S;w.close=w.E-w.every+w.len}
+else{w.open=w.S;w.close=w.E}});
 const pts=[];
 W.forEach(w=>{
-if(w.eggs)pts.push({m:w.open,w,kind:'eggs'});
+if(w.fmt==='eggs')pts.push({m:w.open,w,kind:'eggs'});
 pts.push({m:w.S,w,kind:'live'});
-if(w.eggs)pts.push({m:w.E,w,kind:'last'});
+if(w.fmt==='eggs')pts.push({m:w.E,w,kind:'last'});
+if(w.fmt==='waves')if(w.E-w.every>w.S)pts.push({m:w.E-w.every,w,kind:'wave'});
 pts.push({m:w.close,w,kind:'end'});
 });
-const rank={live:0,eggs:1,last:2,end:3};
+const rank={live:0,eggs:1,wave:2,last:3,end:4};
 const by={};pts.forEach(p=>{(by[p.m]=by[p.m]||[]).push(p)});
 const lastClose=Math.max(...W.map(w=>w.close));
 STEPS=Object.keys(by).map(Number).sort((a,b)=>a-b).map(m=>{
 const ps=by[m].sort((a,b)=>rank[a.kind]-rank[b.kind]);
 const lines=ps.map(p=>{const n=p.w.raids.flatMap(r=>r.bosses).map(shortBoss).join(', ')||EV.name;
 if(p.kind==='eggs')return 'Eggs start appearing: '+n;
-if(p.kind==='live')return (EV.windows.length>1?'Raids: ':'')+tierTxt(p.w);
+if(p.kind==='live')return (EV.windows.length>1?'Raids: ':'')+tierTxt(p.w)+(p.w.fmt==='waves'?' · new wave every '+p.w.every+' min, '+p.w.len+' min each':'');
+if(p.kind==='wave')return 'Final wave: '+n+', gone by '+fmtT(p.w.close);
 if(p.kind==='last')return 'Last eggs hatch: '+n;
 return 'Last raids end: '+n});
 const top=ps[0];
-let title=top.kind==='live'?(W.some(w=>w.k<top.w.k?w.raids.flatMap(r=>r.bosses).join()===top.w.raids.flatMap(r=>r.bosses).join():false)?'Raids return':(top.w.k===0?'Raids begin':'Boss change')):top.kind==='eggs'?'Eggs appear':top.kind==='last'?'Last eggs hatch':(m>=lastClose?'Raids wrap up':'Raids wind down');
-if(EV.type==='raid-hour'){title=top.kind==='live'?'Raid Hour begins':'Raid Hour ends'}
+let title=top.kind==='live'?(W.some(w=>w.k<top.w.k?w.raids.flatMap(r=>r.bosses).join()===top.w.raids.flatMap(r=>r.bosses).join():false)?'Raids return':(top.w.k===0?'Raids begin':'Boss change')):top.kind==='eggs'?'Eggs appear':top.kind==='wave'?'Final wave':top.kind==='last'?'Last eggs hatch':(m>=lastClose?'Raids wrap up':'Raids wind down');
+if(EV.type==='raid-hour'){title=top.kind==='live'?'Raid Hour begins':top.kind==='wave'?'Second wave':'Raid Hour ends'}
 if(EV.type.indexOf('max')===0){title=top.kind==='live'?'Max Battles begin':'Max Battles end'}
 const act=W.filter(w=>w.open<=m?m<w.close:false).sort((a,b)=>b.S-a.S);
 let state=null;
@@ -268,7 +273,11 @@ $('evName').lastChild.textContent='Nothing raid or Max Battle related in the nex
 }
 $('evBon').innerHTML='';(EV?EV.bonuses:[]).forEach(b=>{const li=document.createElement('li');li.textContent=b;$('evBon').append(li)});
 const notes=[];
-if(EV){if(EV.windows.some(w=>w.eggs))notes.push('Egg and end times are estimates: eggs usually appear about an hour before they hatch, and raids last 45 minutes after hatching. Which gym gets which boss is random in game; the map just spreads them out.');
+if(EV){const fm=EV.windows.map(w=>w.format||(w.eggs?'eggs':'block'));
+if(fm.includes('waves'))notes.push('Raids appear on gyms without eggs: a new wave every '+(EV.windows[0].every||30)+' minutes, each lasting '+(EV.windows[0].length||25)+' minutes, like Raid Hour.');
+if(fm.includes('eggs'))notes.push('Egg and end times are estimates: eggs usually appear about an hour before they hatch, and raids last 45 minutes after hatching.');
+if(EV.note)notes.push(EV.note);
+if(fm.some(f=>f!=='block'))notes.push('Which gym gets which boss is random in game; the map just spreads them out.');
 if(!EV.detailed)notes.push('Boss times for this event come from the event listing only.');}
 $('evNote').textContent=notes.join(' ');
 $('steps').innerHTML=STEPS.map((s,i)=>'<button class="st" data-i="'+i+'"><time></time><span><b></b></span></button>').join('');

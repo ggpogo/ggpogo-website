@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-19T03:35:17.455Z",
+ "generatedAt": "2026-12-19T03:49:28.093Z",
  "source": "ScrapedDuck / Leek Duck, plus data/event-schedules.json",
  "event": {
   "id": "clone-special-raid-day-2026",
@@ -14,7 +14,6 @@
     "targets": "gyms",
     "start": "2026-12-19T06:00",
     "end": "2026-12-19T14:00",
-    "eggs": true,
     "raids": [
      {
       "tier": 1,
@@ -30,13 +29,15 @@
        "Clone Blastoise"
       ]
      }
-    ]
+    ],
+    "format": "waves",
+    "every": 30,
+    "length": 25
    },
    {
     "targets": "gyms",
     "start": "2026-12-19T14:00",
     "end": "2026-12-19T17:00",
-    "eggs": true,
     "raids": [
      {
       "tier": 5,
@@ -44,13 +45,15 @@
        "Armored Mewtwo"
       ]
      }
-    ]
+    ],
+    "format": "waves",
+    "every": 30,
+    "length": 25
    },
    {
     "targets": "gyms",
     "start": "2026-12-19T17:00",
     "end": "2026-12-19T21:00",
-    "eggs": true,
     "raids": [
      {
       "tier": 1,
@@ -66,7 +69,10 @@
        "Clone Blastoise"
       ]
      }
-    ]
+    ],
+    "format": "waves",
+    "every": 30,
+    "length": 25
    }
   ],
   "bonuses": [
@@ -76,6 +82,7 @@
    "Armored Mewtwo knows Psystrike",
    "No shiny Clone Pokémon or shiny Armored Mewtwo"
   ],
+  "note": "Wave timing (no eggs, a new wave every 30 minutes lasting 25) reported by players in Australia, where the event started first.",
   "detailed": true
  }
 }

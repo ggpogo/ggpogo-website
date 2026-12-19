@@ -1,11 +1,69 @@
 {
-  "_readme": "Hand-entered raid windows for events whose boss schedule ScrapedDuck doesn't carry. Key = the event's Leek Duck slug (the last part of its leekduck.com/events/ URL). Times are Garden Grove local time. tier: 1, 3, 5, mega, shadow, max. eggs: true when bosses hatch from eggs (normal one-hour timers, 45-minute raids); false when they appear directly, as on Raid Hours and classic three-hour Raid Days. targets: gyms (default) or spots for Max Battles at Power Spots.",
+  "_readme": "Hand-entered raid windows for events whose boss schedule ScrapedDuck doesn't carry. Key = the event's Leek Duck slug (the last part of its leekduck.com/events/ URL). Times are Garden Grove local time. tier: 1, 3, 5, mega, shadow, max. format: waves (bosses appear on gyms without eggs, a new wave every `every` minutes lasting `length` minutes; Raid Hour style, 30/25), eggs (normal one-hour eggs, 45-minute raids), or block (one continuous window, e.g. Max Battles). targets: gyms (default) or spots for Max Battles at Power Spots.",
   "clone-special-raid-day-2026": {
     "source": "https://leekduck.com/events/clone-special-raid-day-2026/",
     "windows": [
-      { "start": "2026-12-19T06:00", "end": "2026-12-19T14:00", "eggs": true, "raids": [ { "tier": 1, "bosses": ["Clone Pikachu"] }, { "tier": 3, "bosses": ["Clone Venusaur", "Clone Charizard", "Clone Blastoise"] } ] },
-      { "start": "2026-12-19T14:00", "end": "2026-12-19T17:00", "eggs": true, "raids": [ { "tier": 5, "bosses": ["Armored Mewtwo"] } ] },
-      { "start": "2026-12-19T17:00", "end": "2026-12-19T21:00", "eggs": true, "raids": [ { "tier": 1, "bosses": ["Clone Pikachu"] }, { "tier": 3, "bosses": ["Clone Venusaur", "Clone Charizard", "Clone Blastoise"] } ] }
+      {
+        "start": "2026-12-19T06:00",
+        "end": "2026-12-19T14:00",
+        "raids": [
+          {
+            "tier": 1,
+            "bosses": [
+              "Clone Pikachu"
+            ]
+          },
+          {
+            "tier": 3,
+            "bosses": [
+              "Clone Venusaur",
+              "Clone Charizard",
+              "Clone Blastoise"
+            ]
+          }
+        ],
+        "format": "waves",
+        "every": 30,
+        "length": 25
+      },
+      {
+        "start": "2026-12-19T14:00",
+        "end": "2026-12-19T17:00",
+        "raids": [
+          {
+            "tier": 5,
+            "bosses": [
+              "Armored Mewtwo"
+            ]
+          }
+        ],
+        "format": "waves",
+        "every": 30,
+        "length": 25
+      },
+      {
+        "start": "2026-12-19T17:00",
+        "end": "2026-12-19T21:00",
+        "raids": [
+          {
+            "tier": 1,
+            "bosses": [
+              "Clone Pikachu"
+            ]
+          },
+          {
+            "tier": 3,
+            "bosses": [
+              "Clone Venusaur",
+              "Clone Charizard",
+              "Clone Blastoise"
+            ]
+          }
+        ],
+        "format": "waves",
+        "every": 30,
+        "length": 25
+      }
     ],
     "bonuses": [
       "Up to 6 free Raid Passes from Gym Photo Discs",
@@ -13,6 +71,7 @@
       "Optional $4.99 ticket: up to 14 passes, 2× raid Stardust, 50% more raid XP, better Rare Candy XL odds",
       "Armored Mewtwo knows Psystrike",
       "No shiny Clone Pokémon or shiny Armored Mewtwo"
-    ]
+    ],
+    "note": "Wave timing (no eggs, a new wave every 30 minutes lasting 25) reported by players in Australia, where the event started first."
   }
 }
