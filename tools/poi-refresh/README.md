@@ -1,0 +1,47 @@
+# Park POI refresh
+
+Keeps `data/park-pois.json` current for the Garden Grove Park map on ggpogo.com.
+Runs every Monday afternoon from `.github/workflows/poi-refresh.yml`, and any time
+from Actions → Park POI refresh → Run workflow.
+
+| Data | Source | Needs |
+|---|---|---|
+| Gyms, PokéStops, routes | Campfire's public map query | Nothing |
+| Power Spots and active/inactive status | Wayfarer map view | `WAYFARER_SESSION` and `WAYFARER_XSRF` secrets |
+
+The request shapes follow [topi314/campfire-map](https://github.com/topi314/campfire-map)
+(Apache 2.0), the tool behind map.cmpf-tools.de. Both APIs are unofficial and can change
+without notice. Use is at your own risk.
+
+## What a run does
+
+1. Asks Campfire for everything in the park's box (`config.json`).
+2. Makes one Wayfarer request for the Power Spots in the same box.
+3. Marks POIs whose name starts with "Garden Grove Campsite" as campsites.
+4. Writes `data/park-pois.json` (one POI per line, so the commit diff shows what changed) and commits it.
+
+If one source fails, the other still updates and the failed part keeps last week's data.
+If Campfire suddenly returns far fewer gyms and stops than last time, the old list is kept
+in case it's a glitch. Any of these makes the run fail, and GitHub emails you.
+The run summary says what happened.
+
+## Refreshing the Wayfarer cookies
+
+When the run summary says "Wayfarer rejected the cookies":
+
+1. Sign in at https://wayfarer.scopely.com in Chrome.
+2. F12 → Application → Cookies → `https://wayfarer.scopely.com`.
+3. Copy the value of `SESSION` and the value of `XSRF-TOKEN`.
+4. Repo → Settings → Secrets and variables → Actions → update `WAYFARER_SESSION` and `WAYFARER_XSRF`.
+5. Actions → Park POI refresh → Run workflow, to confirm.
+
+Never paste the cookies anywhere else, including chats and issues. They sign in as your Wayfarer account.
+
+## Local testing (optional)
+
+```
+cd tools/poi-refresh
+npm ci
+npm test                                                  # offline
+WAYFARER_SESSION=... WAYFARER_XSRF=... npm run preview    # live, writes nothing
+```

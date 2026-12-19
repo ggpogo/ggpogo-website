@@ -1,0 +1,7 @@
+{
+  "area": "Garden Grove Park",
+  "bbox": { "minLat": 33.7585, "minLng": -117.9695, "maxLat": 33.7665, "maxLng": -117.9645 },
+  "output": "data/park-pois.json",
+  "campsitePrefix": "Garden Grove Campsite",
+  "minKeepRatio": 0.6
+}
