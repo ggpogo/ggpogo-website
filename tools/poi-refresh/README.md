@@ -45,3 +45,24 @@ npm ci
 npm test                                                  # offline
 WAYFARER_SESSION=... WAYFARER_XSRF=... npm run preview    # live, writes nothing
 ```
+
+## Next event (Event day tab)
+
+`.github/workflows/event-refresh.yml` runs every morning and writes `data/next-event.json`:
+the next raid or Max Battle event within three weeks (Raid Days, Raid Hours, Max Battle Days,
+Max Mondays), taken from [ScrapedDuck](https://github.com/bigfoott/ScrapedDuck), which mirrors
+Leek Duck's events as JSON.
+
+ScrapedDuck has each event's times but not boss-by-time windows. For a special day with
+windows (like a Raid Day that switches bosses in the afternoon), add an entry to
+`data/event-schedules.json`, keyed by the last part of the event's Leek Duck URL. Saving that
+file on `main` reruns the job. The map turns each window into steps: eggs about an hour before
+hatching, raids lasting 45 minutes, so "last raids end" is 45 minutes after the window closes.
+
+Local test: `node src/events.js --dry-run` from `tools/poi-refresh`.
+
+## Rebuilding the map block
+
+The map's source is `tools/park-map/template.html`. After editing it, run
+`python tools/park-map/build.py` to regenerate `deliverables/park-map-block.html`
+(WordPress-safe, CSS scoped under `#ggm`, current data embedded as the fallback).

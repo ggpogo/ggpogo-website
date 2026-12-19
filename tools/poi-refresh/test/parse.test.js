@@ -58,3 +58,23 @@ test("wayfarer: active, inactive, skips stops and dups", () => {
   assert.deepEqual(s.map((x) => [x.n, x.i]), [["Rose Garden", 0], ["Blue Dolphin", 1]]);
   assert.deepEqual(s[0].c, [-117.967, 33.762]);
 });
+
+import { pickNext } from "../src/events.js";
+
+test("events: picks the next raid event and uses hand-entered windows", () => {
+  const ev = [
+    { eventID: "rh", name: "Lugia Raid Hour", eventType: "raid-hour", link: "https://leekduck.com/events/rh/", start: "2026-12-23T18:00:00.000", end: "2026-12-23T19:00:00.000" },
+    { eventID: "lugia-in-5-star-raid-battles", name: "Lugia in 5-star", eventType: "raid-battles", start: "2026-12-23T06:00:00.000", end: "2026-12-29T22:00:00.000", extraData: { raidbattles: { bosses: [{ name: "Lugia" }] } } },
+    { eventID: "cd", name: "Clone Day", eventType: "raid-day", link: "https://leekduck.com/events/clone-day/", start: "2026-12-19T00:00:00.000", end: "2026-12-19T23:59:00.000" },
+    { eventID: "old", name: "Past", eventType: "raid-day", start: "2026-12-01T00:00:00.000", end: "2026-12-01T23:59:00.000" },
+  ];
+  const sched = { "clone-day": { windows: [{ start: "2026-12-19T06:00", end: "2026-12-19T14:00", eggs: true, raids: [{ tier: 3, bosses: ["X"] }] }], bonuses: ["b"] } };
+  const a = pickNext(ev, "2026-12-18T19:00", sched);
+  assert.equal(a.id, "clone-day");
+  assert.equal(a.detailed, true);
+  assert.equal(a.windows[0].targets, "gyms");
+  const b = pickNext(ev, "2026-12-20T09:00", sched);
+  assert.equal(b.name, "Lugia Raid Hour");
+  assert.deepEqual(b.windows[0].raids, [{ tier: 5, bosses: ["Lugia"] }]);
+  assert.equal(pickNext(ev, "2027-02-01T00:00", sched), null);
+});

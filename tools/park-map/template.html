@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garden Grove Park map</title>
+<meta name="claude:search" content="An interactive map of Garden Grove Park for a Pokémon GO community, showing gyms, PokéStops, Power Spots and walking routes as tappable pins and lines. Filter by type, pick a route to trace it, or play an event schedule that steps through the day and changes what each gym is hosting. Papercraft colors in navy, sky blue and orange, similar to a park guide or raid planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+/* GGPoGo Park Map v0.5.0 */
+:root{color-scheme:light dark;--paper:light-dark(#FFFCF2,#0f2440);--card:light-dark(#fff,#15304f);--edge:light-dark(#E8DEC0,#26476e);--ink:light-dark(#0D2D52,#eef4fb);--soft:light-dark(#3D5B82,#a9bdd4);--mute:light-dark(#7A8FA8,#7f97b3);--blue:#1FA5DC;--deep:#0E5C9E;--navy:#0D2D52;--orange:#F08838;--odeep:#C45A1F;--gold:#F5C842;--green:#7DC25C;--pink:#D9468F}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100vh;height:100dvh}
+.stage{position:relative;background:#e9e4d2}
+#map{position:absolute;inset:0}
+.load{position:absolute;inset:0;display:grid;place-items:center;color:#3D5B82;font-weight:500}
+.card{position:absolute;left:14px;bottom:14px;width:min(330px,calc(100% - 70px));background:#fff;color:#0D2D52;border:2px solid #E8DEC0;border-radius:14px;padding:14px 16px 12px;box-shadow:0 6px 18px rgba(13,45,82,.16);transform:rotate(-.6deg);pointer-events:none}
+.card .tp{position:absolute;top:-11px;left:24px;width:74px;height:20px;background:rgba(245,200,66,.55);transform:rotate(-4deg);border-radius:2px}
+.card .eb{display:block;font-size:13px;font-weight:600;color:#C45A1F;line-height:1.3}
+.card .ttl{display:block;font-size:20px;font-weight:600;line-height:1.2;margin:2px 0 3px}
+.card .ln{display:block;font-size:14px;color:#3D5B82;line-height:1.35}
+.trk{display:flex;gap:4px;margin-top:10px}
+.trk[hidden]{display:none}
+.trk i{flex:1;height:6px;border-radius:3px;background:#E8DEC0}
+.trk i.on{background:#1FA5DC}.trk i.now{background:#F08838}
+.note{position:absolute;left:12px;top:12px;max-width:min(320px,calc(100% - 24px));background:rgba(255,252,242,.94);color:#3D5B82;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid #E8DEC0}
+.note[hidden]{display:none}
+</style>
+<div class="app">
+<div class="stage">
+<div id="map"></div>
+<div class="load" id="load">Loading map…</div>
+<div class="card" id="hud" aria-live="polite">
+<div class="tp"></div>
+<span class="eb" id="hEb">Garden Grove Park</span>
+<b class="ttl" id="hTitle">Loading places</b>
+<span class="ln" id="hLine"></span>
+<div class="trk" id="hTrk" hidden></div>
+</div>
+<div class="note" id="note" hidden>Street basemap is off in this preview. It loads automatically once the map is hosted on ggpogo.com.</div>
+</div>
+
+<style>
+.side{background:var(--paper);border-left:1px solid var(--edge);overflow-y:auto;padding:18px 18px 28px;display:flex;flex-direction:column;gap:22px}
+.side h1{font-size:26px;line-height:1.1;margin:0;font-weight:700}
+.side h2{font-size:17px;margin:0 0 8px;font-weight:600}
+.lede{margin:4px 0 0;color:var(--soft);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 8px;border-radius:999px;border:2px solid var(--edge);background:var(--card);font-weight:500;font-size:15px}
+.chip[aria-pressed=false]{opacity:.45}
+.chip b{font-weight:600;color:var(--soft)}
+.ico{width:26px;height:26px;flex:none}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--soft)}
+.key span{display:flex;align-items:center;gap:6px}
+.key .ico{width:20px;height:20px}
+.key small{flex-basis:100%;font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:6px;background:var(--card);border:2px solid var(--edge);border-radius:12px;padding:4px}
+.tabs button{flex:1;min-height:40px;border:0;border-radius:8px;background:none;font-weight:600;color:var(--soft)}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff}
+.pane[hidden]{display:none}
+.footer{font-size:13px;color:var(--mute);margin-top:auto}
+.footer a{color:var(--deep)}
+</style>
+<aside class="side">
+<div>
+<h1>Garden Grove Park map</h1>
+<p class="lede">Tap a pin for details. Filter by type, trace a community route, or play an event day.</p>
+</div>
+<div>
+<h2>Show on map</h2>
+<div class="chips" id="chips"></div>
+<div class="key" id="key"></div>
+</div>
+<div class="tabs" role="tablist">
+<button role="tab" id="tabR" aria-selected="true">Routes</button>
+<button role="tab" id="tabE" aria-selected="false">Event day</button>
+</div>
+
+<style>
+.rlist{display:flex;flex-direction:column;gap:6px;max-height:440px;overflow-y:auto;padding-right:2px}
+.r{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--edge);background:var(--card);text-align:left;font-weight:500;font-size:15px}
+.r span:last-child{flex:none;color:var(--mute);font-size:13px;font-weight:400}
+.r[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 5px 0 0 var(--blue)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.ghost{min-height:36px;padding:4px 12px;border-radius:8px;border:2px solid var(--edge);background:none;font-size:14px;font-weight:500}
+input[type=search]{width:100%;font:inherit;font-size:16px;padding:8px 12px;min-height:44px;border-radius:10px;border:2px solid var(--edge);background:var(--card);color:var(--ink);margin-bottom:8px}
+</style>
+<div class="pane" id="paneR">
+<div class="row"><h2 style="margin:0">Community routes <span id="rCount" style="color:var(--mute);font-weight:400"></span></h2><button class="ghost" id="rAll" aria-pressed="false">Show all</button></div>
+<input type="search" id="rq" placeholder="Search routes" aria-label="Search routes">
+<div class="rlist" id="rlist"></div>
+</div>
+
+<style>
+.ctrl{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.play{width:52px;height:52px;flex:none;border-radius:50%;border:0;background:var(--orange);color:#fff;box-shadow:0 3px 0 var(--odeep);display:grid;place-items:center}
+.play svg{width:22px;height:22px}
+.evname{font-weight:600;line-height:1.2}
+.evname small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.steps{display:flex;flex-direction:column;gap:4px;position:relative}
+.st{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center;min-height:48px;padding:6px 10px;border-radius:10px;border:2px solid transparent;background:none;text-align:left}
+.st time{font-weight:600;font-size:15px}
+.st span{font-size:14px;color:var(--soft);line-height:1.3}
+.st span b{display:block;color:var(--ink);font-weight:500;font-size:15px}
+.st[aria-current=true]{background:var(--card);border-color:var(--orange)}
+.sample{font-size:13px;color:var(--mute);margin:10px 0 0}
+.evname a{display:inline-block;font-size:13px;font-weight:500;color:var(--deep);margin-top:2px}
+.bon{margin:12px 0 0;padding:10px 12px 10px 28px;background:var(--card);border:2px solid var(--edge);border-radius:10px;font-size:14px;color:var(--soft)}
+.bon:empty{display:none}
+.bon li{margin:2px 0}
+.st time{font-variant-numeric:tabular-nums}
+.play:disabled{opacity:.4;cursor:default}
+</style>
+<div class="pane" id="paneE" hidden>
+<div class="ctrl">
+<button class="play" id="play" aria-label="Play event day"></button>
+<div class="evname" id="evName"></div>
+</div>
+<div class="steps" id="steps"></div>
+<ul class="bon" id="evBon"></ul>
+<p class="sample" id="evNote"></p>
+</div>
+
+<p class="footer">POI and route data from Campfire and Wayfarer, using the method from Topi's <a href="https://map.cmpf-tools.de/">cmpf-tools</a> map. <span id="asof"></span></p>
+</aside>
+</div>
+
+<style>
+.pin{display:grid;place-items:center;cursor:pointer;transition:transform .2s,opacity .25s}
+.pin svg{display:block;filter:drop-shadow(0 2px 1px rgba(13,45,82,.35))}
+.pin:hover{transform:scale(1.15)}
+.pin.off{opacity:0;pointer-events:none}
+.pin.dim>svg{opacity:.3}
+.camp.spot svg [stroke="#fff"]{stroke:#F5C842}
+.raid{position:absolute;bottom:100%;left:50%;transform:translate(-50%,-2px);white-space:nowrap;font:700 11px/1 Fredoka,sans-serif;color:#fff;padding:4px 7px;border-radius:999px;border:2px solid #fff;animation:pop .35s ease-out}
+.raid.t1{background:#E9629F}.raid.t3{background:#F08838}.raid.t5{background:#5b3fa8}.raid.tmega{background:#0E5C9E}.raid.tshadow{background:#3a2a5c}.raid.tmax{background:#C2185B}.raid.tmix{background:#0D2D52}
+.raid.egg{background:#FFFCF2;color:#0D2D52;border-color:currentColor}.raid.egg.t1{color:#C2185B}.raid.egg.t3{color:#C45A1F}.raid.egg.t5{color:#5b3fa8}.raid.egg.tmega{color:#0E5C9E}
+@keyframes pop{from{transform:translate(-50%,6px) scale(.4);opacity:0}}
+.maplibregl-popup-content{font:15px/1.4 Fredoka,sans-serif;color:#0D2D52;border-radius:12px;padding:12px 14px;background:#FFFCF2}
+.pop b{display:block;font-size:16px;font-weight:600}
+.pop small{color:#7A8FA8}
+.pop a{display:inline-block;margin-top:6px;color:#0E5C9E;font-weight:500}
+@media (max-width:820px){
+.app{grid-template-columns:1fr;height:auto}
+.stage{height:62vh;min-height:380px}
+.side{border-left:0;border-top:1px solid var(--edge)}
+}
+</style>
+
+<script type="application/json" id="data">__DATA__</script>
+<script type="application/json" id="evdata">__EVDATA__</script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+/* ---- Config ---- */
+const APP_VERSION='0.5.0';
+/* Weekly refreshed by .github/workflows/poi-refresh.yml in ggpogo-website. The embedded copy is the fallback. */
+const DATA_URL='https://raw.githubusercontent.com/ggpogo/ggpogo-website/main/data/park-pois.json';
+/* Daily refreshed by .github/workflows/event-refresh.yml: the next raid or Max Battle event. */
+const EV_URL='https://raw.githubusercontent.com/ggpogo/ggpogo-website/main/data/next-event.json';
+const BASEMAP='https://tiles.openfreemap.org/styles/liberty';
+const EMBED=JSON.parse(document.getElementById('data').textContent);
+const EMBED_EV=JSON.parse(document.getElementById('evdata').textContent);
+function getJSON(url,fallback,ok){
+return new Promise(res=>{
+const t=setTimeout(()=>res(fallback),4000);
+fetch(url,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{clearTimeout(t);res(j?(ok(j)?j:fallback):fallback)}).catch(()=>{clearTimeout(t);res(fallback)});
+});
+}
+function loadData(){
+return Promise.all([getJSON(DATA_URL,EMBED,j=>j.pois?j.pois.length>0:false),getJSON(EV_URL,EMBED_EV,j=>'event' in j)]);
+}
+const fmtDate=s=>{try{return new Date(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'America/Los_Angeles'})}catch(e){return 'the last export'}};
+loadData().then(([D,EVF])=>start(D,EVF));
+function start(D,EVF){
+const SNAPSHOT=D.powerSpotsAsOf?fmtDate(D.powerSpotsAsOf):'the last export';
+$('asof').textContent='Snapshot '+(D.poisAsOf?fmtDate(D.poisAsOf):SNAPSHOT)+'.';
+const TYPES={gym:{label:'Gyms',one:'Gym'},stop:{label:'PokéStops',one:'PokéStop'},spot:{label:'Power Spots',one:'Power Spot'}};
+const SVG={
+gym:'<svg class="ico" viewBox="0 0 32 32"><path d="M16 2 28 7v9c0 7-5.2 11.6-12 14C9.2 27.6 4 23 4 16V7z" fill="#F08838" stroke="#fff" stroke-width="2.5"/><path d="M10 15h12M16 10v11" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+stop:'<svg class="ico" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="#1FA5DC" stroke="#fff" stroke-width="2.5"/><circle cx="16" cy="16" r="4.5" fill="#fff"/></svg>',
+spot:'<svg class="ico" viewBox="0 0 32 32"><path d="M16 3 29 16 16 29 3 16z" fill="#D9468F" stroke="#fff" stroke-width="2.5"/><path d="M16 10v12M10 16h12" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>',
+spotOff:'<svg class="ico" viewBox="0 0 32 32"><path d="M16 4 28 16 16 28 4 16z" fill="#FFFCF2" stroke="#9a7a8c" stroke-width="2.5" stroke-dasharray="3 2.5"/></svg>'};
+const show={gym:true,stop:true,spot:true};
+const cnt={gym:0,stop:0,spot:0};
+D.pois.forEach(p=>{cnt[p.t]++;p.camp=p.n.indexOf('Garden Grove Campsite')===0});
+const spotState=p=>p.camp?'camp':(p.i?'off':'on');
+
+/* chips */
+$('chips').innerHTML=Object.keys(TYPES).map(k=>'<button class="chip" data-k="'+k+'" aria-pressed="true">'+SVG[k]+TYPES[k].label+' <b>'+cnt[k]+'</b></button>').join('');
+
+/* key */
+const sc={camp:0,on:0,off:0};D.pois.filter(p=>p.t==='spot').forEach(p=>sc[spotState(p)]++);
+$('key').innerHTML='<span><i class="camp spot" style="display:flex">'+SVG.spot+'</i>Campsite ('+sc.camp+')</span><span>'+SVG.spot+'Active ('+sc.on+')</span><span>'+SVG.spotOff+'Inactive ('+sc.off+')</span><small>Gold outline marks the permanent campsite Power Spots. Rotating Power Spot status last updated '+SNAPSHOT+'.</small>';
+/* hud */
+function hud(eb,title,line,step){$('hEb').textContent=eb;$('hTitle').textContent=title;$('hLine').textContent=line;
+const k=$('hTrk');if(step==null){k.hidden=true;return}
+k.hidden=false;k.innerHTML=STEPS.map((x,j)=>'<i class="'+(j<step?'on':(j===step?'now':''))+'"></i>').join('')}
+const restHud=()=>hud('Garden Grove Park',D.pois.length+' places to play',cnt.gym+' gyms, '+cnt.stop+' PokéStops and '+cnt.spot+' Power Spots');
+restHud();
+
+/* routes list */
+const km=m=>m>=1000?(m/1000).toFixed(1)+' km':m+' m';
+const mi=m=>(m/1609.34).toFixed(2)+' mi';
+let sel=-1,allOn=false;
+$('rCount').textContent='('+D.routes.length+')';
+function drawList(){
+const q=$('rq').value.trim().toLowerCase();
+$('rlist').innerHTML=D.routes.map((r,i)=>({r,i})).filter(o=>!q||o.r.n.toLowerCase().includes(q)).map(o=>'<button class="r" data-i="'+o.i+'" aria-pressed="'+(o.i===sel)+'"><span></span><span>'+km(o.r.m)+'</span></button>').join('');
+$('rlist').querySelectorAll('.r').forEach(b=>{b.firstChild.textContent=D.routes[+b.dataset.i].n});
+}
+drawList();
+
+/* event steps */
+/* event steps (built from next-event.json) */
+const EV=EVF?EVF.event:null;
+const mins=s=>Date.parse(s+':00Z')/60000;
+const fmtT=m=>{const d=new Date(m*60000);let h=d.getUTCHours();const mm=String(d.getUTCMinutes()).padStart(2,'0');const ap=h<12?'AM':'PM';h=h%12||12;return h+':'+mm+' '+ap};
+const fmtDay=s=>{const d=new Date(s.slice(0,10)+'T12:00:00Z');return d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric',timeZone:'UTC'})};
+const TL={1:'1★',3:'3★',5:'5★',mega:'Mega',shadow:'Shadow',max:'Max'};
+const tierTxt=w=>w.raids.map(r=>(TL[r.tier]||r.tier||'')+(r.bosses.length?' '+r.bosses.join(', '):'')).join(' · ')||(EV?EV.name:'');
+const shortBoss=n=>n.replace(/^Clone /,'');
+let STEPS=[];
+if(EV){
+const W=EV.windows.map((w,k)=>({...w,k,S:mins(w.start),E:mins(w.end)}));
+W.forEach(w=>{w.fmt=w.format||(w.eggs?'eggs':'block');w.every=w.every||30;w.len=w.length||25;
+if(w.fmt==='eggs'){w.open=w.S-60;w.close=w.E+45}
+else if(w.fmt==='waves'){w.open=w.S;w.close=w.E-w.every+w.len}
+else{w.open=w.S;w.close=w.E}});
+const pts=[];
+W.forEach(w=>{
+if(w.fmt==='eggs')pts.push({m:w.open,w,kind:'eggs'});
+pts.push({m:w.S,w,kind:'live'});
+if(w.fmt==='eggs')pts.push({m:w.E,w,kind:'last'});
+if(w.fmt==='waves')if(w.E-w.every>w.S)pts.push({m:w.E-w.every,w,kind:'wave'});
+pts.push({m:w.close,w,kind:'end'});
+});
+const rank={live:0,eggs:1,wave:2,last:3,end:4};
+const by={};pts.forEach(p=>{(by[p.m]=by[p.m]||[]).push(p)});
+const lastClose=Math.max(...W.map(w=>w.close));
+STEPS=Object.keys(by).map(Number).sort((a,b)=>a-b).map(m=>{
+const ps=by[m].sort((a,b)=>rank[a.kind]-rank[b.kind]);
+const lines=ps.map(p=>{const n=p.w.raids.flatMap(r=>r.bosses).map(shortBoss).join(', ')||EV.name;
+if(p.kind==='eggs')return 'Eggs start appearing: '+n;
+if(p.kind==='live')return (EV.windows.length>1?'Raids: ':'')+tierTxt(p.w)+(p.w.fmt==='waves'?' · new wave every '+p.w.every+' min, '+p.w.len+' min each':'');
+if(p.kind==='wave')return 'Final wave: '+n+', gone by '+fmtT(p.w.close);
+if(p.kind==='last')return 'Last eggs hatch: '+n;
+return 'Last raids end: '+n});
+const top=ps[0];
+let title=top.kind==='live'?(W.some(w=>w.k<top.w.k?w.raids.flatMap(r=>r.bosses).join()===top.w.raids.flatMap(r=>r.bosses).join():false)?'Raids return':(top.w.k===0?'Raids begin':'Boss change')):top.kind==='eggs'?'Eggs appear':top.kind==='wave'?'Final wave':top.kind==='last'?'Last eggs hatch':(m>=lastClose?'Raids wrap up':'Raids wind down');
+if(EV.type==='raid-hour'){title=top.kind==='live'?'Raid Hour begins':top.kind==='wave'?'Second wave':'Raid Hour ends'}
+if(EV.type.indexOf('max')===0){title=top.kind==='live'?'Max Battles begin':'Max Battles end'}
+const act=W.filter(w=>w.open<=m?m<w.close:false).sort((a,b)=>b.S-a.S);
+let state=null;
+if(act.length){const w=top.kind==='eggs'?top.w:(act.find(x=>x.S<=m)||act[0]);state={w,phase:m<w.S?'egg':'raid'}}
+return {m,t:fmtT(m),title,detail:lines.join(' · '),state};
+});
+}
+$('evName').innerHTML='<span></span><small></small>';
+if(EV){
+$('evName').firstChild.textContent=EV.name;
+$('evName').lastChild.textContent=fmtDay(EV.start);
+const a=document.createElement('a');a.href=EV.link;a.target='_blank';a.rel='noopener';a.textContent='Details on Leek Duck';$('evName').append(a);
+}else{
+$('evName').firstChild.textContent='No raid events coming up';
+$('evName').lastChild.textContent='Nothing raid or Max Battle related in the next three weeks.';
+}
+$('evBon').innerHTML='';(EV?EV.bonuses:[]).forEach(b=>{const li=document.createElement('li');li.textContent=b;$('evBon').append(li)});
+const notes=[];
+if(EV){const fm=EV.windows.map(w=>w.format||(w.eggs?'eggs':'block'));
+if(fm.includes('waves'))notes.push('Raids appear on gyms without eggs: a new wave every '+(EV.windows[0].every||30)+' minutes, each lasting '+(EV.windows[0].length||25)+' minutes, like Raid Hour.');
+if(fm.includes('eggs'))notes.push('Egg and end times are estimates: eggs usually appear about an hour before they hatch, and raids last 45 minutes after hatching.');
+if(EV.note)notes.push(EV.note);
+if(EV.windows.some(w=>w.raids.flatMap(r=>r.bosses).length>1))notes.push('When several bosses are featured, the game picks one at random for each gym, so badges show the possible tiers rather than a specific boss.');
+if(!EV.detailed)notes.push('Boss times for this event come from the event listing only.');}
+$('evNote').textContent=notes.join(' ');
+$('steps').innerHTML=STEPS.map((s,i)=>'<button class="st" data-i="'+i+'"><time></time><span><b></b></span></button>').join('');
+$('steps').querySelectorAll('.st').forEach((b,i)=>{const s=STEPS[i];b.querySelector('time').textContent=s.t;b.querySelector('b').textContent=s.title;b.querySelector('span').append(s.detail)});
+const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="#fff"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="#fff"/></svg>';
+$('play').innerHTML=PLAY;if(!STEPS.length)$('play').disabled=true;
+
+/* map */
+const bounds=D.pois.map(p=>p.c).reduce((b,c)=>[[Math.min(b[0][0],c[0]),Math.min(b[0][1],c[1])],[Math.max(b[1][0],c[0]),Math.max(b[1][1],c[1])]],[[180,90],[-180,-90]]);
+const center=[(bounds[0][0]+bounds[1][0])/2,(bounds[0][1]+bounds[1][1])/2];
+const BLANK={version:8,sources:{},layers:[{id:'bg',type:'background',paint:{'background-color':'#ebe6d3'}}]};
+let map,markers=[];
+
+function probe(){
+return new Promise(res=>{
+const t=setTimeout(()=>res(null),3000);
+fetch(BASEMAP).then(r=>r.ok?r.json():null).then(j=>{clearTimeout(t);res(j)}).catch(()=>{clearTimeout(t);res(null)});
+});
+}
+
+function gmaps(c){const u=new URL('https://www.google.com/maps/search/');u.searchParams.set('api','1');u.searchParams.set('query',c[1]+','+c[0]);return u.toString()}
+
+function addLayers(hasBase){
+map.addSource('routes',{type:'geojson',data:{type:'FeatureCollection',features:D.routes.map((r,i)=>({type:'Feature',id:i,properties:{i},geometry:{type:'LineString',coordinates:r.c}}))}});
+map.addLayer({id:'routes-all',type:'line',source:'routes',layout:{'line-cap':'round','line-join':'round','visibility':'none'},paint:{'line-color':'#0E5C9E','line-width':2.5,'line-opacity':0.35}});
+map.addLayer({id:'route-case',type:'line',source:'routes',filter:['==',['get','i'],-1],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':10}});
+map.addLayer({id:'route-sel',type:'line',source:'routes',filter:['==',['get','i'],-1],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1FA5DC','line-width':5}});
+
+D.pois.forEach((p,idx)=>{
+const el=document.createElement('div');el.className='pin';
+el.innerHTML=p.t==='spot'?(p.i?SVG.spotOff:SVG.spot):SVG[p.t];
+el.classList.add(p.t);if(p.camp)el.classList.add('camp');
+const sz=p.t==='gym'?30:(p.t==='stop'?22:24);
+el.querySelector('svg').style.width=el.querySelector('svg').style.height=sz+'px';
+const box=document.createElement('div');
+const b=document.createElement('b');b.textContent=p.n;
+const s=document.createElement('small');s.textContent=popLabel(p);
+const a=document.createElement('a');a.href=gmaps(p.c);a.target='_blank';a.rel='noopener';a.textContent='Open in Google Maps';
+box.className='pop';box.append(b,s,document.createElement('br'),a);
+const m=new maplibregl.Marker({element:el,anchor:'center'}).setLngLat(p.c).setPopup(new maplibregl.Popup({offset:18,closeButton:false}).setDOMContent(box)).addTo(map);
+markers.push({p,el,m,idx});
+});
+}
+
+function popLabel(p){
+if(p.t!=='spot')return (p.camp?'Campsite ':'')+TYPES[p.t].one;
+const st=spotState(p);
+if(st==='camp')return 'Campsite Power Spot · always active';
+return st==='on'?'Power Spot · active as of '+SNAPSHOT:'Power Spot · inactive as of '+SNAPSHOT;
+}
+function applyFilters(){markers.forEach(o=>o.el.classList.toggle('off',!show[o.p.t]))}
+
+function selectRoute(i){
+sel=sel===i?-1:i;
+const f=['==',['get','i'],sel];
+map.setFilter('route-sel',f);map.setFilter('route-case',f);
+drawList();
+if(sel<0){restHud();return}
+const r=D.routes[sel];
+const bb=r.c.reduce((b,c)=>[[Math.min(b[0][0],c[0]),Math.min(b[0][1],c[1])],[Math.max(b[1][0],c[0]),Math.max(b[1][1],c[1])]],[[180,90],[-180,-90]]);
+map.fitBounds(bb,{padding:{top:40,bottom:140,left:50,right:50},pitch:35,duration:900,maxZoom:18});
+hud('Community route',r.n,km(r.m)+' · about '+mi(r.m)+' walk');
+}
+
+/* event mode */
+let slot=-1,timer=null;
+function setSlot(i){
+if(!STEPS.length)return;
+slot=i;const s=STEPS[i];
+hud(EV.name+' · '+s.t,s.title,s.state?tierTxt(s.state.w):'See you next time',i);
+$('steps').querySelectorAll('.st').forEach((b,j)=>b.setAttribute('aria-current',j===i));
+const st=s.state;const tgt=st?(st.w.targets==='spots'?'spot':'gym'):null;
+/* The game doesn't reveal which boss a gym will get when several are featured, so a badge only
+   names the boss when there's exactly one possibility; otherwise it shows the possible tiers. */
+const tiers=st?st.w.raids.map(r=>r.tier):[];const all=st?st.w.raids.flatMap(r=>r.bosses):[];
+const one=all.length===1?all[0]:'';
+markers.forEach(o=>{
+const old=o.el.querySelector('.raid');if(old)old.remove();
+o.el.classList.remove('dim');
+if(!st)return;
+let host=o.p.t===tgt;
+if(host){if(tgt==='spot'){if(o.p.i)host=false}}
+if(!host){o.el.classList.add('dim');return}
+const r=document.createElement('span');
+const tk=tiers.length===1?String(tiers[0]):'mix';
+r.className='raid t'+tk+(st.phase==='egg'?' egg':'');
+const tl=tiers.map(x=>TL[x]||x).join(' / ');
+r.textContent=st.phase==='egg'?tl+' egg':(one?tl+' '+shortBoss(one):tl);
+o.el.append(r);
+});
+}
+function clearEvent(){
+stop();slot=-1;
+markers.forEach(o=>{const r=o.el.querySelector('.raid');if(r)r.remove();o.el.classList.remove('dim')});
+$('steps').querySelectorAll('.st').forEach(b=>b.setAttribute('aria-current','false'));
+}
+function stop(){clearInterval(timer);timer=null;$('play').innerHTML=PLAY;if(!STEPS.length)$('play').disabled=true;$('play').setAttribute('aria-label','Play event day')}
+function play(){
+if(timer){stop();return}
+map.easeTo({center,zoom:16.6,pitch:35,bearing:0,duration:800});
+if(!STEPS.length)return;
+setSlot(slot<0||slot>=STEPS.length-1?0:slot+1);
+$('play').innerHTML=PAUSE;$('play').setAttribute('aria-label','Pause');
+timer=setInterval(()=>{if(slot>=STEPS.length-1){stop();return}setSlot(slot+1)},3200);
+}
+
+/* tabs */
+function tab(e){
+$('tabR').setAttribute('aria-selected',!e);$('tabE').setAttribute('aria-selected',e);
+$('paneR').hidden=e;$('paneE').hidden=!e;
+if(e){if(sel>=0)selectRoute(sel);setSlot(0)}else{clearEvent();restHud()}
+}
+
+/* boot */
+probe().then(style=>{
+const hasBase=!!style;
+if(!hasBase)$('note').hidden=false;
+map=new maplibregl.Map({container:'map',style:style||BLANK,center,zoom:16.2,pitch:35,bearing:0,maxPitch:70,attributionControl:{compact:true}});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+map.on('load',()=>{
+$('load').remove();
+addLayers(hasBase);
+map.fitBounds(bounds,{padding:{top:20,bottom:110,left:20,right:20},pitch:35,bearing:0,duration:0});
+});
+}).catch(()=>{$('load').textContent='The map could not load.'});
+
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;show[k]=!show[k];b.setAttribute('aria-pressed',show[k]);applyFilters()});
+$('rlist').addEventListener('click',e=>{const b=e.target.closest('.r');if(b)selectRoute(+b.dataset.i)});
+$('rq').addEventListener('input',drawList);
+$('rAll').addEventListener('click',()=>{allOn=!allOn;$('rAll').setAttribute('aria-pressed',allOn);$('rAll').textContent=allOn?'Hide all':'Show all';map.setLayoutProperty('routes-all','visibility',allOn?'visible':'none')});
+$('tabR').addEventListener('click',()=>tab(false));
+$('tabE').addEventListener('click',()=>tab(true));
+$('play').addEventListener('click',play);
+$('steps').addEventListener('click',e=>{const b=e.target.closest('.st');if(b){stop();setSlot(+b.dataset.i)}});
+}
+}
+</script>
+</body>
+</html>
