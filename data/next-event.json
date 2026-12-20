@@ -1,88 +1,32 @@
 {
- "generatedAt": "2026-12-19T17:09:06.160Z",
+ "generatedAt": "2026-12-20T17:21:53.463Z",
  "source": "ScrapedDuck / Leek Duck, plus data/event-schedules.json",
  "event": {
-  "id": "clone-special-raid-day-2026",
-  "name": "Clone Special Raid Day",
-  "type": "raid-day",
-  "heading": "Raid Day",
-  "link": "https://leekduck.com/events/clone-special-raid-day-2026/",
-  "start": "2026-12-19T00:00",
-  "end": "2026-12-19T23:59",
+  "id": "max-mondays-2026-12-21",
+  "name": "Dynamax Alolan Sandshrew during Max Monday",
+  "type": "max-mondays",
+  "heading": "Max Mondays",
+  "link": "https://leekduck.com/events/max-mondays-2026-12-21/",
+  "start": "2026-12-21T06:00",
+  "end": "2026-12-21T21:00",
   "windows": [
    {
-    "targets": "gyms",
-    "start": "2026-12-19T06:00",
-    "end": "2026-12-19T14:00",
+    "targets": "spots",
+    "start": "2026-12-21T06:00",
+    "end": "2026-12-21T21:00",
+    "format": "block",
+    "every": 30,
+    "length": 25,
     "raids": [
      {
-      "tier": 1,
-      "bosses": [
-       "Clone Pikachu"
-      ]
-     },
-     {
-      "tier": 3,
-      "bosses": [
-       "Clone Venusaur",
-       "Clone Charizard",
-       "Clone Blastoise"
-      ]
+      "tier": "max",
+      "bosses": []
      }
-    ],
-    "format": "waves",
-    "every": 30,
-    "length": 25
-   },
-   {
-    "targets": "gyms",
-    "start": "2026-12-19T14:00",
-    "end": "2026-12-19T17:00",
-    "raids": [
-     {
-      "tier": 5,
-      "bosses": [
-       "Armored Mewtwo"
-      ]
-     }
-    ],
-    "format": "waves",
-    "every": 30,
-    "length": 25
-   },
-   {
-    "targets": "gyms",
-    "start": "2026-12-19T17:00",
-    "end": "2026-12-19T21:00",
-    "raids": [
-     {
-      "tier": 1,
-      "bosses": [
-       "Clone Pikachu"
-      ]
-     },
-     {
-      "tier": 3,
-      "bosses": [
-       "Clone Venusaur",
-       "Clone Charizard",
-       "Clone Blastoise"
-      ]
-     }
-    ],
-    "format": "waves",
-    "every": 30,
-    "length": 25
+    ]
    }
   ],
-  "bonuses": [
-   "Up to 6 free Raid Passes from Gym Photo Discs",
-   "Remote Raid Pass limit raised to 20 (Fri 2 AM to Sun 1:59 AM)",
-   "Optional $4.99 ticket: up to 14 passes, 2× raid Stardust, 50% more raid XP, better Rare Candy XL odds",
-   "Armored Mewtwo knows Psystrike",
-   "No shiny Clone Pokémon or shiny Armored Mewtwo"
-  ],
-  "note": "Wave timing as reported by players in Australia, where the event started first.",
-  "detailed": true
+  "bonuses": [],
+  "note": "",
+  "detailed": false
  }
 }
