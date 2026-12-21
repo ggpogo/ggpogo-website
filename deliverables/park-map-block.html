@@ -1,4 +1,4 @@
-<!-- GGPoGo Park Map v0.5.0 · WordPress Custom HTML block for ggpogo.com/map/ · built from tools/park-map/template.html -->
+<!-- GGPoGo Park Map v0.5.1 · WordPress Custom HTML block for ggpogo.com/map/ · built from tools/park-map/template.html -->
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&amp;family=Caveat:wght@700&amp;display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
@@ -72,7 +72,7 @@
 #ggm .pin{display:grid;place-items:center;cursor:pointer;transition:transform .2s,opacity .25s}
 #ggm .pin svg{display:block;filter:drop-shadow(0 2px 1px rgba(13,45,82,.35))}
 #ggm .pin:hover{transform:scale(1.15)}
-#ggm .pin.off{opacity:0;pointer-events:none}
+#ggm .pin.off{visibility:hidden!important;pointer-events:none!important}
 #ggm .pin.dim>svg{opacity:.3}
 #ggm .camp.spot svg [stroke="#fff"]{stroke:#F5C842}
 #ggm .raid{position:absolute;bottom:100%;left:50%;transform:translate(-50%,-2px);white-space:nowrap;font:700 11px/1 Fredoka,sans-serif;color:#fff;padding:4px 7px;border-radius:999px;border:2px solid #fff;animation:pop .35s ease-out}
@@ -160,7 +160,7 @@
 {
 const $=id=>document.getElementById(id);
 /* ---- Config ---- */
-const APP_VERSION='0.5.0';
+const APP_VERSION='0.5.1';
 /* Weekly refreshed by .github/workflows/poi-refresh.yml in ggpogo-website. The embedded copy is the fallback. */
 const DATA_URL='https://raw.githubusercontent.com/ggpogo/ggpogo-website/main/data/park-pois.json';
 /* Daily refreshed by .github/workflows/event-refresh.yml: the next raid or Max Battle event. */
