@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
-/* GGPoGo Park Map v0.5.0 */
+/* GGPoGo Park Map v0.5.1 */
 :root{color-scheme:light dark;--paper:light-dark(#FFFCF2,#0f2440);--card:light-dark(#fff,#15304f);--edge:light-dark(#E8DEC0,#26476e);--ink:light-dark(#0D2D52,#eef4fb);--soft:light-dark(#3D5B82,#a9bdd4);--mute:light-dark(#7A8FA8,#7f97b3);--blue:#1FA5DC;--deep:#0E5C9E;--navy:#0D2D52;--orange:#F08838;--odeep:#C45A1F;--gold:#F5C842;--green:#7DC25C;--pink:#D9468F}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -140,7 +140,7 @@ input[type=search]{width:100%;font:inherit;font-size:16px;padding:8px 12px;min-h
 .pin{display:grid;place-items:center;cursor:pointer;transition:transform .2s,opacity .25s}
 .pin svg{display:block;filter:drop-shadow(0 2px 1px rgba(13,45,82,.35))}
 .pin:hover{transform:scale(1.15)}
-.pin.off{opacity:0;pointer-events:none}
+.pin.off{visibility:hidden!important;pointer-events:none!important}
 .pin.dim>svg{opacity:.3}
 .camp.spot svg [stroke="#fff"]{stroke:#F5C842}
 .raid{position:absolute;bottom:100%;left:50%;transform:translate(-50%,-2px);white-space:nowrap;font:700 11px/1 Fredoka,sans-serif;color:#fff;padding:4px 7px;border-radius:999px;border:2px solid #fff;animation:pop .35s ease-out}
@@ -165,7 +165,7 @@ input[type=search]{width:100%;font:inherit;font-size:16px;padding:8px 12px;min-h
 {
 const $=id=>document.getElementById(id);
 /* ---- Config ---- */
-const APP_VERSION='0.5.0';
+const APP_VERSION='0.5.1';
 /* Weekly refreshed by .github/workflows/poi-refresh.yml in ggpogo-website. The embedded copy is the fallback. */
 const DATA_URL='https://raw.githubusercontent.com/ggpogo/ggpogo-website/main/data/park-pois.json';
 /* Daily refreshed by .github/workflows/event-refresh.yml: the next raid or Max Battle event. */
