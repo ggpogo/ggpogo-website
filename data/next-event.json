@@ -1,28 +1,26 @@
 {
- "generatedAt": "2026-12-23T19:02:31.880Z",
+ "generatedAt": "2026-12-24T18:48:29.706Z",
  "source": "ScrapedDuck / Leek Duck, plus data/event-schedules.json",
  "event": {
-  "id": "raidhour20261223",
-  "name": "Lugia Raid Hour",
-  "type": "raid-hour",
-  "heading": "Raid Hour",
-  "link": "https://leekduck.com/events/raidhour20261223/",
-  "start": "2026-12-23T18:00",
-  "end": "2026-12-23T19:00",
+  "id": "max-mondays-2026-12-28",
+  "name": "Dynamax Magikarp during Max Monday",
+  "type": "max-mondays",
+  "heading": "Max Mondays",
+  "link": "https://leekduck.com/events/max-mondays-2026-12-28/",
+  "start": "2026-12-28T06:00",
+  "end": "2026-12-28T21:00",
   "windows": [
    {
-    "targets": "gyms",
-    "start": "2026-12-23T18:00",
-    "end": "2026-12-23T19:00",
-    "format": "waves",
+    "targets": "spots",
+    "start": "2026-12-28T06:00",
+    "end": "2026-12-28T21:00",
+    "format": "block",
     "every": 30,
     "length": 25,
     "raids": [
      {
-      "tier": 5,
-      "bosses": [
-       "Lugia"
-      ]
+      "tier": "max",
+      "bosses": []
      }
     ]
    }
