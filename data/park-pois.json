@@ -1,8 +1,8 @@
 {
   "area": "Garden Grove Park",
   "source": "Campfire (gyms, PokéStops, routes) and Wayfarer (Power Spots), via the method in topi314/campfire-map",
-  "poisAsOf": "2026-12-29T03:58:21.486Z",
-  "powerSpotsAsOf": "2026-12-22T02:51:32.161Z",
+  "poisAsOf": "2026-12-29T05:41:52.439Z",
+  "powerSpotsAsOf": "2026-12-29T05:41:52.439Z",
   "pois": [
     {"n":"Atlantis Mermaid Mural","t":"gym","c":[-117.967902,33.765263],"sm":1},
     {"n":"Atlantis Play Center - Serpent and the Vikings","t":"gym","c":[-117.966929,33.764756],"sm":1},
@@ -69,7 +69,7 @@
     {"n":"Yellow Dolphin","t":"stop","c":[-117.967025,33.764798]},
     {"id":"35bf8f1f476133bd9c9d93e1c721b3ef.16","n":"Al Carrisoza Memorial Rose Garden","t":"spot","i":1,"c":[-117.967514,33.765144]},
     {"id":"11a3785b8aa14988898d0c3c757c48c2.23","n":"Am Thuc Duong Pho Food Truck","t":"spot","i":1,"c":[-117.968352,33.759859]},
-    {"id":"16b7b4ead0e140daab17d7a12d7f4416.16","n":"Atlantis Play Center Splashpad","t":"spot","i":0,"c":[-117.967691,33.764242]},
+    {"id":"16b7b4ead0e140daab17d7a12d7f4416.16","n":"Atlantis Play Center Splashpad","t":"spot","i":1,"c":[-117.967691,33.764242]},
     {"id":"21c6375baae135dcbda582b5ed0a370a.16","n":"Bienvenidos a mi Estadio","t":"spot","i":1,"c":[-117.966305,33.764955]},
     {"id":"07084b6342964de8ad3b06774950bc91.16","n":"Blue Dolphin","t":"spot","i":1,"c":[-117.966725,33.764544]},
     {"id":"15005ffc87a53f59977354b388edbee6.16","n":"Garden Grove Campsite","t":"spot","i":0,"c":[-117.966365,33.759949],"camp":1},
@@ -82,9 +82,9 @@
     {"id":"b7ebf41fc3cd47ca857536b9d53e7f06.23","n":"Garden Grove Park","t":"spot","i":1,"c":[-117.966635,33.762243]},
     {"id":"571999a9670b376bac7e6dee53cfd4e5.16","n":"Garden Grove park fitness zone","t":"spot","i":1,"c":[-117.966949,33.763626]},
     {"id":"dc5fa719e9b24fc9bf63c2043ae56312.16","n":"Garden Grove Park Workout Stations","t":"spot","i":1,"c":[-117.967172,33.764044]},
-    {"id":"68dbd7ccb468442cb49c98fed552e04f.16","n":"King Neptune's Dedication to Atlantis Park","t":"spot","i":1,"c":[-117.967953,33.764949]},
-    {"id":"32e383f43a4a41459b5d8ce19de8ff02.23","n":"LE & COMPANY CONSTRUCTION","t":"spot","i":1,"c":[-117.965538,33.759174]},
-    {"id":"be258387249a4ddc87915209cf4b6178.23","n":"Top Barber","t":"spot","i":0,"c":[-117.966245,33.759251]}
+    {"id":"68dbd7ccb468442cb49c98fed552e04f.16","n":"King Neptune's Dedication to Atlantis Park","t":"spot","i":0,"c":[-117.967953,33.764949]},
+    {"id":"32e383f43a4a41459b5d8ce19de8ff02.23","n":"LE & COMPANY CONSTRUCTION","t":"spot","i":0,"c":[-117.965538,33.759174]},
+    {"id":"be258387249a4ddc87915209cf4b6178.23","n":"Top Barber","t":"spot","i":1,"c":[-117.966245,33.759251]}
   ],
   "routes": [
     {"id":"56f7d24007b942209ddc3bb7af8365bf.20","n":"13gassly walk for parents","m":532,"c":[[-117.968239,33.761681],[-117.968109,33.761749],[-117.967514,33.761792],[-117.96708,33.761757],[-117.966782,33.761779],[-117.966479,33.761747],[-117.965998,33.761756],[-117.965913,33.761786],[-117.965867,33.761955],[-117.966023,33.762331],[-117.966257,33.762497],[-117.96659,33.762507],[-117.967044,33.762367],[-117.967483,33.762329],[-117.967409,33.762352],[-117.967245,33.76232],[-117.967024,33.762318],[-117.967116,33.762355],[-117.967369,33.762311],[-117.967417,33.762049]]},
