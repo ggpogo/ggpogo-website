@@ -74,7 +74,7 @@ Every successful Wayfarer check appends one row per Power Spot to `data/power-sp
 run summary lists any Power Spot that changed status since the previous check. The file opens
 directly in Excel or Google Sheets.
 
-From Tue Dec 29, 2026 through Mon Jan 4, 2027 the refresh runs every day at 1:37 PM PST to see
+From Tue Dec 29, 2026 through Mon Jan 4, 2027 the refresh runs every day at about 4 AM PST, before Power Spots open for battle at 6 AM, to see
 how often Power Spots rotate. After that the workflow's first step skips every scheduled run
 except Monday's, which is the old weekly schedule, until the schedule is rebuilt from what the
 history shows. The file was seeded with the four checks from Dec 19, 22 and 29.
