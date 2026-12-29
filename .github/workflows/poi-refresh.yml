@@ -7,12 +7,13 @@ name: Park POI refresh
 # you, usually because the Wayfarer cookies expired (see tools/poi-refresh/README.md).
 
 on:
+  # The main trigger is the Cloudflare Worker "ggpogo-poi-refresh-trigger", which
+  # starts this workflow (workflow_dispatch) at 12:07 UTC = 4:07 AM PST, before
+  # Power Spots open for battle at 6 AM. GitHub's own schedules have started this
+  # job 5 to 6 hours late, so the schedule below is only a backup: it skips itself
+  # when today's refresh already happened.
   schedule:
-    # Daily at 12:07 UTC = 4:07 AM PST (5:07 AM in summer time; cron is UTC only),
-    # ahead of Power Spots opening for battle at 6 AM. During the Power Spot study
-    # (through Mon Jan 4, 2027) every run goes ahead; after that only Monday's
-    # does, until a new schedule replaces this one.
-    - cron: "7 12 * * *"
+    - cron: "7 15 * * *"   # 7:07 AM PST backup
   workflow_dispatch:
 
 permissions:
@@ -30,19 +31,22 @@ jobs:
       run:
         working-directory: tools/poi-refresh
     steps:
-      - name: Daily during the Power Spot study, weekly after
+      - uses: actions/checkout@v5
+      - name: Decide whether to run
         id: gate
         working-directory: .
         run: |
+          # Daily during the Power Spot study (through Mon Jan 4, 2027), Mondays only after.
+          # The backup schedule also skips when today's refresh already ran.
           STUDY_END=2027-01-05
-          if [ "${{ github.event_name }}" != "schedule" ] || [ "$(date -u +%F)" \< "$STUDY_END" ] || [ "$(date -u +%u)" = "1" ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "Power Spot study is over; skipping (scheduled runs now happen on Mondays only)." >> "$GITHUB_STEP_SUMMARY"
+          TODAY=$(date -u +%F)
+          RUN=true
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ ! "$TODAY" \< "$STUDY_END" ] && [ "$(date -u +%u)" != "1" ]; then RUN=false; echo "Study is over and today is not Monday; skipping." >> "$GITHUB_STEP_SUMMARY"; fi
+            LAST=$(sed -n 's/.*"poisAsOf": "\([^"]*\)".*/\1/p' data/park-pois.json)
+            if [ ! "$LAST" \< "${TODAY}T12:00" ]; then RUN=false; echo "Today's 4 AM refresh already ran ($LAST); backup skipped." >> "$GITHUB_STEP_SUMMARY"; fi
           fi
-      - uses: actions/checkout@v5
-        if: steps.gate.outputs.run == 'true'
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v5
         if: steps.gate.outputs.run == 'true'
         with:

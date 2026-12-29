@@ -74,7 +74,18 @@ Every successful Wayfarer check appends one row per Power Spot to `data/power-sp
 run summary lists any Power Spot that changed status since the previous check. The file opens
 directly in Excel or Google Sheets.
 
-From Tue Dec 29, 2026 through Mon Jan 4, 2027 the refresh runs every day at about 4 AM PST, before Power Spots open for battle at 6 AM, to see
+From Tue Dec 29, 2026 through Mon Jan 4, 2027 the refresh runs every day at 4:07 AM PST, before Power Spots open for battle at 6 AM, to see
 how often Power Spots rotate. After that the workflow's first step skips every scheduled run
 except Monday's, which is the old weekly schedule, until the schedule is rebuilt from what the
 history shows. The file was seeded with the four checks from Dec 19, 22 and 29.
+
+## What starts the refresh
+
+GitHub's own schedules started this job 5 to 6 hours late, so the real trigger is a Cloudflare
+Worker, `ggpogo-poi-refresh-trigger` (Cloudflare dashboard → Workers & Pages). Its cron runs at
+12:07 UTC (4:07 AM PST, 5:07 AM PDT) and starts the workflow through GitHub's API using the
+Worker secret `GITHUB_TOKEN`: a fine-grained token limited to ggpogo/ggpogo-website with
+Actions: Read and write. It follows the same rule as the workflow: daily during the study,
+Mondays only after. The workflow keeps a 7:07 AM PST GitHub schedule as a backup that skips
+itself when the 4 AM refresh already ran. When the token expires, the Worker's logs show
+"GitHub answered 401"; make a new token and replace the secret.
