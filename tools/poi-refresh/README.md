@@ -66,3 +66,15 @@ Local test: `node src/events.js --dry-run` from `tools/poi-refresh`.
 The map's source is `tools/park-map/template.html`. After editing it, run
 `python tools/park-map/build.py` to regenerate `deliverables/park-map-block.html`
 (WordPress-safe, CSS scoped under `#ggm`, current data embedded as the fallback).
+
+## Power Spot history (rotation study)
+
+Every successful Wayfarer check appends one row per Power Spot to `data/power-spot-history.csv`
+(time in UTC and Garden Grove local time, POI id, name, campsite yes/no, active/inactive), and the
+run summary lists any Power Spot that changed status since the previous check. The file opens
+directly in Excel or Google Sheets.
+
+From Tue Dec 29, 2026 through Mon Jan 4, 2027 the refresh runs every day at 1:37 PM PST to see
+how often Power Spots rotate. After that the workflow's first step skips every scheduled run
+except Monday's, which is the old weekly schedule, until the schedule is rebuilt from what the
+history shows. The file was seeded with the four checks from Dec 19, 22 and 29.
