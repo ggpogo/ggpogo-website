@@ -51,6 +51,7 @@ try {
 }
 
 // 2. Power Spots
+let spotLog = null; // set when Wayfarer answered, appended to the history file below
 let spots = prev ? prev.pois.filter((p) => p.t === "spot") : [];
 let spotsAsOf = prev ? prev.powerSpotsAsOf : null;
 try {
@@ -59,10 +60,15 @@ try {
     say(`⚠️ Wayfarer returned no Power Spots (last time ${spots.length}). Kept the old ones.`);
     fail = true;
   } else {
+    const before = new Map(spots.map((s) => [s.id || s.n + s.c.join(), s.i ? "inactive" : "active"]));
     spots = found;
     spotsAsOf = now;
     const on = found.filter((s) => !s.i).length;
     say(`✅ Wayfarer: ${found.length} Power Spots, ${on} active, ${found.length - on} inactive.`);
+    const flips = found.filter((s) => before.has(s.id) ? before.get(s.id) !== (s.i ? "inactive" : "active") : false);
+    if (flips.length) for (const s of flips) say(`- ${s.n}: now ${s.i ? "inactive" : "active"}`);
+    else if (before.size) say("- No Power Spot changed status since the last successful check.");
+    spotLog = found;
   }
 } catch (err) {
   if (err instanceof WayfarerAuthError) {
@@ -109,6 +115,16 @@ if (dryRun) {
       : `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`
   );
   fs.writeFileSync(outFile, "{\n" + body.join(",\n") + "\n}\n");
+  // One row per Power Spot per successful Wayfarer check, for working out when they rotate.
+  if (spotLog) {
+    const hist = path.join(repoRoot, cfg.powerSpotHistory);
+    const local = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23" }).format(new Date(now));
+    const q = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+    const rows = spotLog.map((s) => [now, local, s.id, s.n, s.n.indexOf(cfg.campsitePrefix) === 0 ? "yes" : "no", s.i ? "inactive" : "active"].map(q).join(","));
+    if (!fs.existsSync(hist)) fs.writeFileSync(hist, "checked_at_utc,checked_at_local,poi_id,name,campsite,status\n");
+    fs.appendFileSync(hist, rows.join("\n") + "\n");
+    say(`Logged ${rows.length} rows to ${cfg.powerSpotHistory}.`);
+  }
   say(`Wrote ${cfg.output}.`);
 }
 summary();
