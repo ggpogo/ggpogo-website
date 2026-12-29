@@ -1,8 +1,8 @@
 {
   "area": "Garden Grove Park",
   "source": "Campfire (gyms, PokéStops, routes) and Wayfarer (Power Spots), via the method in topi314/campfire-map",
-  "poisAsOf": "2026-12-29T05:41:52.439Z",
-  "powerSpotsAsOf": "2026-12-29T05:41:52.439Z",
+  "poisAsOf": "2026-12-29T05:42:28.109Z",
+  "powerSpotsAsOf": "2026-12-29T05:42:28.109Z",
   "pois": [
     {"n":"Atlantis Mermaid Mural","t":"gym","c":[-117.967902,33.765263],"sm":1},
     {"n":"Atlantis Play Center - Serpent and the Vikings","t":"gym","c":[-117.966929,33.764756],"sm":1},
