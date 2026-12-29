@@ -1,0 +1,159 @@
+<!-- wp:html -->
+<!-- ============================================================
+     GGPoGo.com - Gallery page Custom HTML block
+     Version: 1.0.0
+     Reads events/* from Firebase RTDB (public read) and shows each
+     event's approved photos as polaroids, newest event first.
+     Uses the site primitives from ggpogo-site-styles.css v2.1.x
+     (gg-polaroid, gg-eyebrow, gg-fd, gg-cav, gg-btn).
+     Sanitizer-safe: no double-ampersand operators, no at-sign
+     characters anywhere (so no media queries), no ampersands, and
+     no browser confirm dialogs.
+     ============================================================ -->
+<div class="gg-gallery">
+  <div class="gg-gallery-intro">
+    <p class="gg-cav gg-gallery-lede">Shots from our meetups, newest first.</p>
+    <a class="gg-btn pri" href="https://forms.gle/pVqMsYnQw7M65Zri8" target="_blank" rel="noopener">Share your photos</a>
+  </div>
+  <p class="gg-gallery-status" id="gg-gallery-status">Loading photos...</p>
+  <div id="gg-gallery-events"></div>
+</div>
+
+<style>
+  .gg-gallery { padding: 8px 0 40px; }
+  .gg-gallery [hidden] { display: none !important; }
+  .gg-gallery-intro {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 16px; margin-bottom: 36px;
+  }
+  .gg-gallery-lede { font-size: 24px; color: var(--gg-ink-soft); margin: 0; }
+  .gg-gallery-status { font-family: 'Nunito', sans-serif; color: var(--gg-ink-mute); }
+  .gg-gallery-event { margin-bottom: 52px; scroll-margin-top: 90px; }
+  .gg-gallery-head {
+    display: flex; flex-wrap: wrap; align-items: baseline;
+    gap: 4px 14px; margin-bottom: 18px;
+  }
+  .gg-gallery-head .gg-eyebrow { flex-basis: 100%; }
+  .gg-gallery-title { font-size: clamp(22px, 5vw, 26px); color: var(--gg-navy); margin: 0; }
+  .gg-gallery-count { font-size: 20px; color: var(--gg-orange); }
+  .gg-gallery-grid {
+    display: grid; gap: clamp(14px, 3vw, 22px);
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+  .gg-gallery-shot {
+    display: block; padding-bottom: 22px; text-decoration: none;
+  }
+  .gg-gallery-shot .ph { aspect-ratio: 1 / 1; }
+  .gg-gallery-shot:nth-child(4n+1) { transform: rotate(-2deg); }
+  .gg-gallery-shot:nth-child(4n+2) { transform: rotate(1.5deg); }
+  .gg-gallery-shot:nth-child(4n+3) { transform: rotate(-1deg); }
+  .gg-gallery-shot:nth-child(4n+4) { transform: rotate(2deg); }
+  .gg-gallery-shot:hover,
+  .gg-gallery-shot:focus-visible { transform: rotate(0deg) scale(1.03); }
+  .gg-gallery-shot:focus-visible { outline: 3px solid var(--gg-blue); outline-offset: 4px; }
+  .gg-gallery-more { margin-top: 24px; }
+</style>
+
+<script>
+(function () {
+  var SOURCE = "https://ggpogo-tools-us-default-rtdb.firebaseio.com/events.json";
+  var SHOW_FIRST = 8;
+  var statusEl = document.getElementById("gg-gallery-status");
+  var listEl = document.getElementById("gg-gallery-events");
+
+  function make(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) { node.className = cls; }
+    if (text !== undefined) { node.textContent = text; }
+    return node;
+  }
+
+  function niceDate(iso) {
+    var p = String(iso || "").split("-");
+    if (p.length !== 3) { return ""; }
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  }
+
+  function collect(data) {
+    var events = [];
+    Object.keys(data || {}).forEach(function (key) {
+      if (key.charAt(0) === "_") { return; }
+      var ev = data[key] || {};
+      var photoMap = ev.photos || {};
+      var photos = Object.keys(photoMap).map(function (id) { return photoMap[id]; });
+      if (photos.length === 0) { return; }
+      photos.sort(function (a, b) { return String(a.addedAt).localeCompare(String(b.addedAt)); });
+      var meta = ev.meta || {};
+      events.push({
+        key: key,
+        title: meta.title || "GGPoGo meetup",
+        date: meta.date || key.slice(0, 10),
+        photos: photos
+      });
+    });
+    events.sort(function (a, b) { return b.date.localeCompare(a.date); });
+    return events;
+  }
+
+  function buildEvent(ev) {
+    var section = make("section", "gg-gallery-event");
+    section.id = "event-" + ev.key;
+
+    var head = make("div", "gg-gallery-head");
+    head.appendChild(make("div", "gg-eyebrow", niceDate(ev.date)));
+    head.appendChild(make("h2", "gg-fd gg-gallery-title", ev.title));
+    head.appendChild(make("span", "gg-cav gg-gallery-count",
+      ev.photos.length + (ev.photos.length === 1 ? " photo" : " photos")));
+    section.appendChild(head);
+
+    var grid = make("div", "gg-gallery-grid");
+    ev.photos.forEach(function (p, i) {
+      var shot = make("a", "gg-polaroid gg-gallery-shot");
+      shot.href = p.full;
+      shot.target = "_blank";
+      shot.rel = "noopener";
+      if (i >= SHOW_FIRST) { shot.hidden = true; }
+      var frame = make("div", "ph");
+      var img = make("img");
+      img.src = p.thumb;
+      img.alt = "Photo from " + ev.title;
+      img.loading = "lazy";
+      frame.appendChild(img);
+      shot.appendChild(frame);
+      grid.appendChild(shot);
+    });
+    section.appendChild(grid);
+
+    if (ev.photos.length > SHOW_FIRST) {
+      var more = make("button", "gg-btn ghost gg-gallery-more", "Show all " + ev.photos.length);
+      more.type = "button";
+      more.addEventListener("click", function () {
+        grid.querySelectorAll("[hidden]").forEach(function (n) { n.hidden = false; });
+        more.remove();
+      });
+      section.appendChild(more);
+    }
+    return section;
+  }
+
+  fetch(SOURCE)
+    .then(function (r) {
+      if (!r.ok) { throw new Error("HTTP " + r.status); }
+      return r.json();
+    })
+    .then(function (data) {
+      var events = collect(data);
+      if (events.length === 0) {
+        statusEl.textContent = "No photos yet. Share yours after the next meetup!";
+        return;
+      }
+      statusEl.hidden = true;
+      events.forEach(function (ev) { listEl.appendChild(buildEvent(ev)); });
+    })
+    .catch(function () {
+      statusEl.textContent = "Photos could not load right now. Refresh the page to try again.";
+    });
+})();
+</script>
+<!-- /wp:html -->

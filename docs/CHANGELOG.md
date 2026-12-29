@@ -208,3 +208,21 @@ Second polish pass from a homepage review. No new components; additive CSS plus 
 - Set the logo + site-title horizontal arrangement and assign Paytone One to Site Title in Customize → Header/Typography (CSS backstop in place).
 - The long "Connecting Garden Grove PoGo Trainers" menu item — shorten in Appearance → Menus. (Note: the menu in the latest screenshot now shows a clean "HOME" item, so this may already be resolved.)
 - Confirm internal link slugs (`/events/`, `/about/`, `/contact/`).
+
+### 3.0.1 — "Park day" redesign, shipped as the GGPoGo Site plugin (2026-12-27)
+- New source: `plugin/ggpogo-site/`. It replaces the Additional CSS while active. The Customizer CSS is kept but not printed, so deactivating the plugin restores the old look.
+- Stacked wordmark, illustrated park header, falling petals, bottom tab bar on phones.
+- Home is built by the plugin (`templates/home.php`) with a next-meetup card and countdown. Editing the Home page block in WordPress has no effect while the plugin is on.
+- One title and layout on every page; calendar shows as an agenda list on phones; community links on Resources are cards.
+- About page member count updated to 9,100.
+- Page content from before the change: `backups/2026-12-27-pre-3.0/`.
+- `GGPOGO_PREVIEW_ONLY` in `ggpogo-site.php`: set true to show a new version to signed-in admins only.
+
+### 3.2.1: Event Tools preview (2026-12-28)
+- Signed-in admins can open the next Event Tools build at `/event-tools/?look=new`. Everyone else keeps the published app. The preview copy (`preview/event-tools.php`) is generated from the `ggpogo-event-tools` repo and is not kept here.
+- `assets/site.js` exposes the public calendar as `window.ggpogoEvents()`, shared by Home and Event Tools.
+
+### 3.3.0: Event Tools version switch (2026-12-28)
+- Settings > Event Tools version picks which build everyone gets. New is `preview/event-tools.php` in the plugin (v2.42.1), old is the page 149 block (v2.40.0). Switched to new on 2026-12-28 for a live trial at the Dec 30 Raid Hour.
+- While it is set to new, editing the page 149 block has no visible effect.
+- Signed-in admins can compare with `?look=new` and `?look=old`.

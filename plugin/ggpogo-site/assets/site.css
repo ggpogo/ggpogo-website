@@ -1,0 +1,146 @@
+/* GGPoGo Site 3.0.0 — "park day" layout over the papercraft primitives in base.css */
+
+/* ---- Frame: the theme's header, footer, title area and boxed card step aside ---- */
+body.gg3 { background: var(--gg-paper); color: var(--gg-navy); font-family: Nunito, sans-serif; }
+body.gg3 #header, body.gg3 #footer, body.gg3 .hero-section { display: none !important; }
+body.gg3 .ct-container-full { padding: 0 !important; }
+body.gg3 #main article {
+  width: auto; max-width: 1100px; margin: 0 auto !important; padding: 20px 16px 36px !important;
+  background: none !important; box-shadow: none !important; border: 0 !important; border-radius: 0 !important;
+}
+body.gg3 .entry-content > * { max-width: 100% !important; }
+body.gg3 h1, body.gg3 h2, body.gg3 h3, body.gg3 h4 { font-family: Fredoka, sans-serif; color: var(--gg-navy); }
+body.gg3 .gg-title { font-size: 28px; font-weight: 700; line-height: 1.1; margin: 0 0 18px; }
+body.gg3 .gg-intro { color: var(--gg-ink-soft); max-width: 40em; margin: -8px 0 20px; }
+
+/* ---- Header ---- */
+.gg-top { background: #D8EEF8; overflow: hidden; }
+.gg-top-row { max-width: 1100px; margin: 0 auto; padding: 14px 16px 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.gg-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: Fredoka, sans-serif; font-weight: 700; line-height: .95; }
+.gg-brand img { width: 62px; height: auto; }
+.gg-brand span span, .gg-brand strong { display: block; }
+.gg-brand span span { font-size: 29px; color: #0D2D52; }
+.gg-brand strong { font-size: 35px; color: #0E5C9E; font-weight: 700; }
+.gg-scene {
+  position: relative; height: 118px;
+}
+.gg-scene svg { display: block; width: 100%; max-width: 390px; height: 100%; margin: 0 auto; overflow: visible; }
+.gg-petal { position: absolute; top: 0; left: 16%; width: 9px; height: 13px; border-radius: 9px 2px; background: #8E6CC6; animation: gg-fall 7s linear infinite; pointer-events: none; }
+.gg-petal:nth-of-type(2) { left: 39%; animation-delay: 2.4s; }
+.gg-petal:nth-of-type(3) { left: 74%; animation-delay: 4.1s; }
+.gg-petal:nth-of-type(4) { left: 92%; animation-delay: 1.2s; }
+@keyframes gg-fall { from { transform: translate(0, -14px) rotate(0); } to { transform: translate(-34px, 130px) rotate(260deg); } }
+
+/* ---- Navigation: tab bar on phones, header links on wide screens ---- */
+.gg-nav a, .gg-tabs a { text-decoration: none; color: #4A5A70; font-weight: 800; }
+.gg-nav svg, .gg-tabs svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gg-nav { display: none; }
+.gg-tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; display: flex;
+  background: #fff; border-top: 1px solid #E8DEC0; box-shadow: 0 -4px 14px rgba(13,45,82,.08);
+  padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
+}
+.gg-tabs a { flex: 1; min-height: 52px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; line-height: 1; }
+.gg-tabs a[aria-current] { background: #D8EEF8; color: #0E5C9E; }
+.gg-foot { background: #7DC25C; color: #0D2D52; text-align: center; font-size: 13px; font-weight: 700; padding: 20px 16px 24px; }
+.gg-foot p { margin: 0 0 6px; }
+.gg-foot a { color: #0D2D52; display: inline-block; padding: 8px; }
+@media (max-width: 899px) { body.gg3 { padding-bottom: calc(68px + env(safe-area-inset-bottom)); } }
+@media (min-width: 900px) {
+  .gg-tabs { display: none; }
+  .gg-nav { display: flex; gap: 6px; }
+  .gg-nav a { padding: 10px 16px; border-radius: 12px; }
+  .gg-nav svg { display: none; }
+  .gg-nav a[aria-current] { background: #fff; color: #0E5C9E; }
+  .gg-scene { height: 150px; }
+  .gg-scene svg { max-width: 496px; }
+}
+
+/* ---- Cards settle in ---- */
+.gg-card, body.gg3 .gg-res-group, body.gg3 .gg-feat-event, body.gg3 .gg-recur-card {
+  background: #fff !important; border: 1px solid #E8DEC0 !important; border-radius: 16px !important;
+  box-shadow: 0 3px 0 #E8DEC0, 0 8px 18px rgba(13,45,82,.08) !important;
+}
+.gg-card, body.gg3 .gg-feat-event, body.gg3 .gg-recur-card, body.gg3 .gg-res-group { animation: gg-settle .55s ease-out backwards; }
+@keyframes gg-settle { from { opacity: 0; transform: translateY(14px) rotate(-1.2deg); } }
+
+/* ---- Home ---- */
+body.gg3 .gg-home3 .gg-band { padding-left: 0; padding-right: 0; }
+.gg-home3 .gg-card { position: relative; padding: 16px; margin-bottom: 18px; max-width: 640px; }
+.gg-home3 .gg-next .gg-tape { top: -9px; left: 24px; width: 58px; height: 18px; transform: rotate(-4deg); }
+.gg-next-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 800; text-transform: uppercase; color: #3F7A28; }
+.gg-next-label { display: flex; align-items: center; gap: 6px; }
+.gg-next-label i { width: 8px; height: 8px; border-radius: 50%; background: #7DC25C; animation: gg-pulse 1.6s infinite; }
+@keyframes gg-pulse { 50% { opacity: .35; } }
+.gg-count { color: #0E5C9E; text-transform: none; font-size: 13px; }
+body.gg3 .gg-next-name { font-size: 22px; line-height: 1.15; margin: 8px 0 4px; }
+.gg-next p, .gg-after p { margin: 0; }
+.gg-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 0; max-width: 640px; }
+.gg-actions + .gg-after { margin-top: 18px; }
+.gg-act { min-height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-weight: 800; text-decoration: none; text-align: center; }
+.gg-act.deep { background: #0E5C9E; color: #fff !important; box-shadow: 0 3px 0 #0D2D52; }
+.gg-act.sun { background: #F08838; color: #0D2D52 !important; box-shadow: 0 3px 0 #B45F1C; }
+.gg-act.discord { background: #4752C4; color: #fff !important; box-shadow: 0 3px 0 #2F378C; }
+.gg-act:active { transform: translateY(2px); }
+.gg-hello { font-family: Caveat, cursive; font-size: 23px; color: #8A4B12; transform: rotate(-1deg); margin: 0 0 10px; }
+body.gg3 .gg-sub { font-size: 20px; margin: 0 0 8px; }
+.gg-after-label { font-size: 12px; font-weight: 800; text-transform: uppercase; color: #8A4B12; }
+body.gg3 .gg-after h3 { font-size: 17px; margin: 6px 0 2px; }
+.gg-home3 .gg-stats { border-radius: 16px; padding-left: 16px !important; padding-right: 16px !important; }
+.gg-home3 .gg-ambassador { padding-bottom: 10px; }
+
+/* ---- Events ---- */
+body.gg3 .gg-events-wrap { max-width: 100%; padding: 0; }
+
+/* ---- Resources ---- */
+body.gg3 .gg-section-label { font-family: Fredoka, sans-serif; font-weight: 600; font-size: 17px; margin: 22px 0 8px; }
+body.gg3 .gg-res-group { padding: 4px 16px; gap: 0 !important; display: flex; flex-direction: column; align-items: stretch !important; }
+body.gg3 .gg-res-row { display: flex; justify-content: space-between !important; align-items: center; gap: 10px; min-height: 48px; border-top: 1px solid #F0E8D2; margin: 0 !important; }
+body.gg3 .gg-res-row:first-child { border-top: 0; }
+body.gg3 .gg-res-row p { margin: 0; }
+body.gg3 .gg-res-row p + p { font-size: 13px; color: #4A5A70; min-width: 0; overflow-wrap: anywhere; text-align: right; }
+body.gg3 .gg-res-row a, body.gg3 a.gg-res-row { font-weight: 800; text-decoration: none; color: #0E5C9E; }
+body.gg3 .gg-card-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: var(--gg-tint-blue); color: #0E5C9E; }
+body.gg3 .gg-card-icon svg { width: 22px; height: 22px; }
+
+/* ---- Contact: the four link buttons sit in one even row ---- */
+body.gg3.page-id-25 .entry-content .wp-block-group.has-background { border-radius: 16px; padding: 16px; justify-content: space-around; gap: 8px; }
+body.gg3.page-id-25 .entry-content .wp-block-group.has-background .wp-block-image { margin: 0; text-align: center; min-width: 0; }
+body.gg3.page-id-25 .entry-content .wp-block-group.has-background img { width: 52px; height: 52px; object-fit: contain; }
+
+/* ---- Map: the page title replaces the two inner headings ---- */
+body.gg3 #ggm .side h1 { display: none; }
+body.gg3.page-id-319 .gg-home > section:first-child { display: none; }
+body.gg3.page-id-319 .gg-home .gg-band { padding-left: 0; padding-right: 0; }
+
+/* ---- Event Tools app: full width on phones ---- */
+@media (max-width: 599px) {
+  body.gg3.page-id-149 #main article { padding-left: 0 !important; padding-right: 0 !important; }
+  body.gg3.page-id-149 .gg-title { padding-left: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gg-petal { display: none; }
+  .gg-card, .gg-next-label i, body.gg3 .gg-res-group, body.gg3 .gg-feat-event, body.gg3 .gg-recur-card { animation: none !important; }
+}
+
+/* ---- Resources: community links as matching cards ---- */
+body.gg3 .wp-block-columns.gg-res-community { display: block; }
+body.gg3 .wp-block-column.gg-res-community { background: #fff; border: 1px solid #E8DEC0; border-radius: 16px; padding: 14px 16px; margin: 0 0 12px; display: grid; grid-template-columns: 40px 1fr; column-gap: 12px; align-items: center; }
+body.gg3 .wp-block-column.gg-res-community .gg-card-icon { grid-row: span 2; margin: 0; }
+body.gg3 .wp-block-column.gg-res-community h3 { font-size: 17px; margin: 0; }
+body.gg3 .wp-block-column.gg-res-community p { margin: 0; }
+body.gg3 .wp-block-column.gg-res-community a { font-weight: 800; color: #0E5C9E; text-decoration: none; display: inline-block; padding: 6px 0; }
+
+/* ---- Home: two columns on wide screens ---- */
+@media (min-width: 900px) {
+  .gg-lead { display: grid; grid-template-columns: 1fr 1fr; column-gap: 40px; grid-template-areas: "card hello" "card intro" "card btns" "after ."; grid-template-rows: auto auto 1fr auto; align-items: start; }
+  .gg-lead .gg-next { grid-area: card; }
+  .gg-lead .gg-hello { grid-area: hello; }
+  .gg-lead .gg-intro-block { grid-area: intro; }
+  .gg-lead > .gg-actions { grid-area: btns; }
+  .gg-lead .gg-after { grid-area: after; margin-top: 0; }
+}
+
+/* Event Tools version tag sits above the tab bar */
+@media (max-width: 899px) { body.gg3 div[style*="bottom: 10px; left: 12px"], body.gg3 div[style*="bottom:10px;left:12px"] { bottom: calc(76px + env(safe-area-inset-bottom)) !important; } }
