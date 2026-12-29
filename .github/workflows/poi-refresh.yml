@@ -8,10 +8,11 @@ name: Park POI refresh
 
 on:
   schedule:
-    # Daily at 21:37 UTC (1:37 PM PST). During the Power Spot study (through
-    # Mon Jan 4, 2027) every run goes ahead; after that only Monday's does, back
-    # to the weekly schedule, until a new schedule replaces this one.
-    - cron: "37 21 * * *"
+    # Daily at 12:07 UTC = 4:07 AM PST (5:07 AM in summer time; cron is UTC only),
+    # ahead of Power Spots opening for battle at 6 AM. During the Power Spot study
+    # (through Mon Jan 4, 2027) every run goes ahead; after that only Monday's
+    # does, until a new schedule replaces this one.
+    - cron: "7 12 * * *"
   workflow_dispatch:
 
 permissions:
